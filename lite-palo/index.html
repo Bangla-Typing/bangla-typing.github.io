@@ -1,467 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Latest News from Prothom Alo</title>
 
-		<style>
-			/* --- Existing Styles --- */
-			body {
-				font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-				line-height: 1.6;
-				max-width: 1200px;
-				margin: 0 auto;
-				padding: 20px;
-				color: #333;
-				background-color: #f5f5f5;
-			}
-			h1 {
-				color: #d9230f;
-				text-align: center;
-				margin-bottom: 5px;
-			}
-			.news-grid-container {
-				/* Renamed from news-container for clarity */
-				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-				gap: 20px;
-				margin-bottom: 30px;
-			}
+		<script>
+let savedTheme;
+try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
+document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function toggleTheme() {
+const root = document.documentElement;
+root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+}
+</script>
+<style>
+@font-face{font-family:"Shurjo";font-weight:400;font-display:swap;src:local("Shurjo"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-6a682f6f610beeda14f0.woff2) format("woff2"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-f516035cb806da4a249e.woff) format("woff")}
+@font-face{font-family:"Shurjo";font-weight:700;font-display:swap;src:local("Shurjo"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-ef9e058ccc3a98d85030.woff2) format("woff2"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-72cba63e779d86520525.woff) format("woff")}
 
-			.news-card {
-				background: white;
-				border-radius: 8px;
-				overflow: hidden;
-				box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
-				transition: transform 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
-				display: block;
-				cursor: pointer;
-			}
-			.news-card:hover {
-				transform: translateY(-5px);
-			}
-			.news-card.read {
-				opacity: 0.7; /* Slightly more faded when read */
-				background-color: #f0f0f0; /* Lighter grey */
-				position: relative;
-			}
-			.news-card.read::after {
-				content: "✓ Read";
-				position: absolute;
-				top: 10px;
-				right: 10px;
-				background-color: #5a9a5a; /* Softer green */
-				color: white;
-				padding: 3px 8px;
-				border-radius: 4px;
-				font-size: 12px;
-				z-index: 1;
-			}
-			.card-image {
-				width: 100%;
-				height: 200px;
-				object-fit: cover;
-				pointer-events: none;
-			}
-			.card-content {
-				padding: 10px 15px; /* Slightly more padding */
-			}
-			.card-title {
-				margin-top: 0px;
-				font-size: 18px;
-				font-weight: bold;
-				margin-bottom: 10px;
-				color: #222;
-				/* Prevent long titles from breaking layout badly */
-				display: -webkit-box;
-				-webkit-line-clamp: 2; /* Limit to 2 lines */
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				min-height: 2.4em; /* Ensure space for 2 lines */
-			}
-			.card-description {
-				font-size: 14px;
-				color: #555;
-				margin-bottom: 10px;
-				display: -webkit-box;
-				-webkit-line-clamp: 3;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-				min-height: 4.2em; /* Ensure space for 3 lines */
-			}
-			.card-meta {
-				font-size: 12px;
-				padding: 0 15px 10px; /* Align with card-content padding */
-				color: #777;
-				display: flex;
-				justify-content: space-between;
-				align-items: center; /* Vertically align meta items */
-			}
-			.card-category {
-				display: inline-block;
-				background-color: #e9ecef; /* Lighter category bg */
-				color: #495057; /* Darker category text */
-				padding: 3px 8px;
-				border-radius: 4px;
-				font-size: 0.75rem;
-				margin-right: 5px;
-				position: relative;
-				z-index: 2;
-				white-space: nowrap; /* Prevent wrapping */
-			}
-
-			.article-modal {
-				display: none;
-				position: fixed;
-				top: 0;
-				left: 0;
-				right: 0;
-				bottom: 0;
-				background: rgba(0, 0, 0, 0.85); /* Slightly darker overlay */
-				z-index: 1000; /* Below modal content */
-				overflow-y: auto;
-				padding: 20px; /* Padding for scrollbar */
-			}
-			.modal-content {
-				max-width: 800px;
-				margin: 40px auto;
-				background: white;
-				border-radius: 8px;
-				overflow: visible; /* Keep this */
-				position: relative;
-				box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
-				z-index: 1001;
-
-				/* --- ADD TRANSITION HERE --- */
-				transition: transform 0.2s ease-in-out, opacity 0.2s ease-in-out;
-				/* Default state (visible, centered) - can be handled by JS if needed, but good default */
-				transform: translateX(0%);
-				opacity: 1;
-			}
-			.modal-header {
-				padding: 15px 20px; /* Adjust padding */
-				background: #d9230f;
-				color: white;
-				position: relative;
-				border-top-left-radius: 8px; /* Match content radius */
-				border-top-right-radius: 8px;
-			}
-			.modal-title {
-				font-size: 22px; /* Slightly smaller title */
-				margin: 0;
-				margin-right: 40px; /* Space for close button */
-			}
-
-			.close-modal {
-				font-weight: bold;
-				font-size: 4rem;
-				text-align: center;
-				line-height: 0.5;
-				background: #000000;
-				position: absolute;
-				top: 0%;
-				transform: translateY(-60%);
-				right: -15px;
-				width: 50px;
-				height: 50px;
-				background-color: rgb(221 132 132 / 66%);
-				border-radius: 50%;
-				cursor: pointer;
-			}
-
-			.close-modal:hover {
-				color: white;
-				background-color: rgb(196, 70, 70);
-			}
-
-			.modal-body {
-				padding: 0px; /* Remove padding here, add to inner content */
-				overflow: hidden; /* Crucial for clipping sliding animation */
-				border-bottom-left-radius: 8px; /* Match content radius */
-				border-bottom-right-radius: 8px;
-				position: relative; /* Needed for absolute positioning context if required, but transform works fine */
-				background-color: white; /* Ensure bg color */
-			}
-			#modal-scroll-content {
-				/* Inner wrapper for content and padding */
-				padding: 20px;
-				/* --- REMOVE TRANSITION FROM HERE --- */
-				/* transition: transform 0.4s ease-in-out, opacity 0.4s ease-in-out; */ /* REMOVED */
-				background-color: white; /* Ensure background during transition */
-				border-bottom-left-radius: 8px; /* Match content radius */
-				border-bottom-right-radius: 8px;
-				/* Make sure transform/opacity defaults don't interfere */
-				transform: none;
-				opacity: 1;
-			}
-			.modal-image {
-				width: 100%;
-				max-height: 400px;
-				min-height: 400px;
-				object-fit: cover;
-				margin-bottom: 15px; /* Adjust spacing */
-				border-radius: 4px;
-				/* background-image: url("https://placeholder.pics/svg/100x100"); */
-				background-image: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 viewBox%3D%220 0 100 100%22%3E%3Crect width%3D%22100%25%22 height%3D%22100%25%22 fill%3D%22%23e0e0e0%22/%3E%3Ctext x%3D%2250%25%22 y%3D%2250%25%22 dominant-baseline%3D%22middle%22 text-anchor%3D%22middle%22 fill%3D%22%23777777%22 font-size%3D%2210%22%3E%3C/text%3E%3C/svg%3E");
-			}
-			.modal-image-caption {
-				margin-top: -10px;
-				margin-bottom: 15px;
-				text-align: center;
-				font-style: italic;
-				font-size: 1em;
-				color: #666;
-			}
-			.modal-text {
-				font-size: 16px;
-				line-height: 1.8;
-				margin-bottom: 1em; /* Spacing between paragraphs */
-			}
-			.loading {
-				text-align: center;
-				padding: 40px;
-				font-size: 18px;
-				color: #666;
-			}
-			.error {
-				color: #d9230f;
-				padding: 20px;
-				background-color: #fde8e8;
-				border-radius: 4px;
-				text-align: center;
-				margin: 20px 0;
-			}
-
-			.filter-controls {
-				/* Wrapper for filters and clear button */
-				display: flex;
-				justify-content: center;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: 10px;
-				margin-bottom: 25px;
-			}
-			.filter-container {
-				display: flex;
-				/* justify-content: center; remove this, parent handles centering */
-				/* margin-bottom: 20px; remove this, parent handles margin */
-				flex-wrap: wrap;
-				gap: 10px;
-			}
-			.subheader {
-				display: flex;
-				justify-content: center; /* Center the date */
-				align-items: center; /* Vertically align items */
-				gap: 10px; /* Space between items */
-				position: relative;
-				padding: 10px;
-				flex-wrap: wrap; /* Allow wrapping on small screens */
-			}
-
-			#current-date {
-				flex: 1 1 auto; /* Allow the date to take available space */
-				text-align: center; /* Center text within the date container */
-				margin: 5px 0;
-			}
-
-			#clear-read-btn {
-				margin-left: auto; /* Push the button to the right */
-				padding: 8px 16px;
-				border: 1px solid #ced4da;
-				background: #7191ff;
-				color: #000000;
-				border-radius: 20px;
-				cursor: pointer;
-				transition: all 0.3s ease;
-				font-size: 0.9em;
-			}
-
-			div > blockquote {
-				border-left: 4px solid red;
-				padding-left: 10px;
-				margin: 20px 0 0px 0;
-				font-size: 18px;
-				font-weight: 500;
-				color: #000;
-				line-height: 1.6;
-			}
-
-			div > blockquote + span {
-				margin-top: 0px;
-				border-left: 4px solid red;
-				display: block;
-				font-size: 14px;
-				color: #666;
-				font-weight: 400;
-				padding-left: 10px;
-			}
-
-			/* Media query for small screens */
-			@media (max-width: 480px) {
-				.subheader {
-					flex-direction: column; /* Stack items vertically */
-					align-items: center;
-				}
-
-				#clear-read-btn {
-					margin-left: 0;
-					margin-top: 5px;
-				}
-				.close-modal {
-					font-weight: bold;
-					font-size: 4rem;
-					text-align: center;
-					/*line-height: 0.5;*/
-					background: #000000;
-					position: absolute;
-					top: 0%;
-					transform: translateY(-60%);
-					right: -15px;
-					width: 50px;
-					height: 50px;
-					background-color: rgb(221 132 132 / 66%);
-					border-radius: 50%;
-					cursor: pointer;
-				}
-			}
-
-			#clear-read-btn:hover {
-				background-color: #e9ecef;
-				border-color: #adb5bd;
-			}
-
-			.filter-btn {
-				padding: 8px 16px;
-				border: 1px solid #ddd;
-				background-color: white;
-				border-radius: 20px;
-				cursor: pointer;
-				transition: all 0.3s ease;
-			}
-			.filter-btn:hover {
-				background-color: #f0f0f0;
-			}
-			.filter-btn.active {
-				background-color: #d9230f;
-				color: white;
-				border-color: #d9230f;
-			}
-			.loading-more,
-			.no-more-articles {
-				text-align: center;
-				padding: 20px;
-				color: #666;
-				display: none;
-				clear: both; /* Ensure it appears below grid */
-			}
-
-			.modal-actions {
-				margin-top: 8px; /* Space above TTS buttons */
-				display: block;
-			}
-
-			#copyNewsText,
-			#tts-play,
-			#tts-stop {
-				background: rgba(255, 255, 255, 0.2);
-				border: 1px solid white;
-				color: white;
-				border-radius: 4px;
-				padding: 5px 10px;
-				cursor: pointer;
-				font-size: 14px;
-				margin-right: 5px; /* Space between TTS buttons */
-			}
-
-			#tts-play:hover,
-			#tts-stop:hover {
-				background: rgba(255, 255, 255, 0.4); /* Lighter hover */
-			}
-			#tts-status {
-				margin-left: 10px;
-				font-size: 14px;
-				opacity: 0.8;
-			}
-
-			/* --- Styles for Page Navigation Buttons --- */
-			.page-nav-button {
-				position: fixed; /* Fixed to viewport */
-				top: 50%;
-				transform: translateY(-50%);
-				background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent */
-				color: white;
-				border: none;
-				font-size: 2.5rem; /* Larger icon */
-				font-weight: bold;
-				cursor: pointer;
-				z-index: 1002; /* Above modal overlay, below potential highest elements */
-				border-radius: 50%;
-				width: 50px; /* Button size */
-				height: 50px;
-				line-height: 48px; /* Adjust for vertical centering of icon */
-				text-align: center;
-				opacity: 0.7;
-				transition: opacity 0.3s ease, background-color 0.3s ease;
-				display: none; /* Initially hidden, shown via JS */
-				user-select: none; /* Prevent text selection */
-				padding: 0; /* Remove default padding */
-			}
-			.page-nav-button:hover {
-				opacity: 1;
-				background-color: rgba(0, 0, 0, 0.7);
-			}
-			#page-prev-article {
-				left: 15px; /* Distance from left edge */
-			}
-			#page-next-article {
-				right: 15px; /* Distance from right edge */
-			}
-			.page-nav-button:disabled {
-				opacity: 0.2; /* More faded when disabled */
-				cursor: default;
-				background-color: rgba(0, 0, 0, 0.4); /* Keep consistent bg */
-			}
-
-			.bottom-container {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-			}
-
-			#CloseBtn {
-				padding: 10px;
-				border-radius: 5px;
-				background: red;
-				width: 5rem;
-				color: white;
-				font-weight: bold;
-				text-align: center;
-				text-transform: uppercase;
-				cursor: pointer;
-			}
-			#CloseBtn:hover {
-				background: rgb(104, 0, 0);
-			}
-
-			.news-category {
-				font-size: 1rem;
-				color: #ffffff;
-				font-weight: bold;
-				font-style: italic;
-				text-decoration: underline;
-			}
-		</style>
+:root{--bg:#f3f4f6;--card:#fff;--text:#1c1f24;--muted:#626a75;--line:#e1e4e9;--red:#c8200f;color-scheme:light}
+:root[data-theme="dark"]{--bg:#121417;--card:#1b1e23;--text:#e8eaed;--muted:#9ca3ae;--line:#30353d;--red:#e0442f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1320px;padding:0 20px 30px;font-family:"Shurjo","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;line-height:1.55;background:var(--bg);color:var(--text)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--red)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+h1{color:var(--red);font-size:clamp(1.4rem,4vw,2rem);margin:0}
+hr{border:0;border-top:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 0 8px}
+.top .brand{margin-right:auto}
+#current-date{color:var(--muted);font-size:.9rem}
+#search{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:260px;max-width:100%}
+.filter-controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:10px}
+.filter-container{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:thin}
+.filter-btn{border-radius:20px}
+.filter-btn.active{background:var(--red);border-color:var(--red);color:#fff}
+.news-grid-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
+.news-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.news-card:hover{border-color:var(--red)}
+.news-card.read{opacity:.62}
+.news-card.read::after{content:"✓ Read";position:absolute;top:8px;right:8px;background:#27733f;color:#fff;font-size:12px;padding:2px 8px;border-radius:5px}
+.card-image{width:100%;aspect-ratio:16/9;object-fit:cover}
+.card-meta{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0;font-size:.78rem;color:var(--muted)}
+.card-category{color:var(--red);font-weight:600}
+.card-content{padding:4px 14px 12px}
+.card-title,.card-description{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.card-title{-webkit-line-clamp:3;font-size:1.1rem;line-height:1.4;margin:4px 0 6px}
+.card-description{-webkit-line-clamp:2;font-size:.92rem;color:var(--muted);margin:0}
+.loading,.loading-more,.no-more-articles,.error{grid-column:1/-1;text-align:center;padding:24px;color:var(--muted)}
+.loading-more,.no-more-articles{display:none}
+.error{color:var(--red)}
+.article-modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);padding:2.5vh 2vw;overflow:hidden}
+.modal-content{display:flex;flex-direction:column;width:100%;max-width:900px;height:100%;margin:auto;background:var(--card);border-radius:12px;overflow:hidden;}
+.modal-header,.modal-footer{display:flex;align-items:center;gap:8px;padding:10px 16px}
+.modal-header{border-bottom:3px solid var(--red)}
+.modal-footer{border-top:1px solid var(--line);justify-content:space-between;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.modal-footer button{min-width:120px}
+.news-category{font-weight:700;color:var(--red);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#modal-counter,#tts-status{font-size:.85rem;color:var(--muted);text-align:center}
+.modal-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+#modal-scroll-content{max-width:760px;margin:0 auto;padding:22px 24px}
+.modal-title{font-size:clamp(1.35rem,2.2vw,1.9rem);line-height:1.45;margin:0 0 8px}
+.article-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--muted);margin-bottom:14px}
+.modal-image{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:8px;margin:0 0 8px}
+.modal-image-caption{font-size:.85rem;color:var(--muted);margin:0 0 16px}
+.modal-text{font-size:1.12rem;line-height:1.85;margin-bottom:1em}
+.modal-text.lead{font-weight:600}
+.modal-text a,.source a{color:var(--red)}
+blockquote{border-left:4px solid var(--red);padding-left:14px;font-size:1.15rem}
+@media(max-width:860px){
+ body{padding:0 12px 24px}
+ #search{width:100%}
+ .article-modal{padding:0}
+ .modal-content{border-radius:0}
+ #modal-scroll-content{padding:16px}
+ .modal-header{padding:8px 10px;gap:6px}
+ .modal-header button{padding:6px 10px}
+ .btn-label{display:none}
+ .modal-footer button{min-width:96px}
+}
+.article-modal{padding:0}
+.modal-content{max-width:none;border-radius:0}
+#modal-scroll-content{max-width:none;padding:22px clamp(16px,4vw,56px)}
+.modal-image{max-height:70vh}
+@media print{
+ :root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--text:#000;--muted:#444;--line:#ccc;--red:#c8200f;color-scheme:light}
+ body.printing{max-width:none;padding:0;margin:0;overflow:visible!important}
+ .printing>*:not(#article-modal),.printing .modal-header,.printing .modal-footer{display:none!important}
+ .printing .article-modal{position:static;overflow:visible;background:none}
+ .printing .modal-content,.printing .modal-body{display:block;height:auto;overflow:visible}
+ .printing #modal-scroll-content{padding:0}
+ .printing .modal-image{max-height:110mm;break-inside:avoid}
+}
+.btn{border:1px solid var(--line);border-radius:8px;padding:7px 14px;color:inherit;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--red)}
+.modal-title{font-weight:700;line-height:1.35}
+.modal-text{font-size:1.2rem;line-height:1.7;margin:0 0 1.1em}
+.modal-text p{margin:0 0 1.1em}
+.modal-text p:last-child{margin-bottom:0}
+.modal-subhead{font-size:1.4rem;line-height:1.4;margin:1.5em 0 .6em}
+@media(max-width:860px){.btn{padding:6px 10px}.modal-header{overflow-x:auto}}
+</style>
 	</head>
 	<body>
-		<h1>Latest News from Prothom Alo</h1>
-		<div class="subheader">
-			<div class="date" id="current-date"></div>
-			<button id="clear-read-btn">Clear Read Status</button>
-		</div>
-
-		<hr />
+		<header class="top">
+<div class="brand"><h1>Latest News from Prothom Alo</h1><div id="current-date"></div></div>
+<input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
+<button onclick="toggleTheme()" title="Switch light / dark mode" aria-label="Switch light or dark mode">🌓 Theme</button>
+<button id="clear-read-btn">Clear read status</button>
+</header>
 		<div class="filter-controls">
 			<div id="filter-container" class="filter-container"></div>
 
@@ -478,33 +128,26 @@
 		</div>
 
 		<div id="article-modal" class="article-modal">
-			<div class="modal-content">
-				<div class="modal-header">
-					<span id="news-category" class="news-category"></span>
-					<h2 class="modal-title" id="modal-title"></h2>
-					<div class="modal-actions">
-						<button style="float: right" id="copyNewsText" onclick="copyNewsText()" title="Copy News">⎘ Copy This Article</button>
-						<button id="tts-play" title="Read aloud">🔊 Play</button>
-						<button id="tts-stop" title="Stop reading" style="display: none">⏹ Stop</button>
-						<span id="tts-status"></span>
-					</div>
-					<div onclick="closeModal()" class="close-modal">×<!-- <span class="close-modal" onclick="closeModal()">×</span> --></div>
-				</div>
-				<!-- Modal Body: Clips the animation -->
-				<div class="modal-body" id="modal-body">
-					<!-- Modal Scroll Content: The element that animates -->
-					<div id="modal-scroll-content">
-						<!-- Dynamic content goes here -->
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<!-- Page Navigation Buttons (Moved outside modal) -->
-		<button class="page-nav-button" id="page-prev-article" title="Previous Article" aria-label="Previous Article"><</button>
-		<button class="page-nav-button" id="page-next-article" title="Next Article" aria-label="Next Article">></button>
-
-		<script>
+<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div class="modal-header">
+<span id="news-category" class="news-category"></span>
+<button id="tts-play" title="Read aloud">🔊 <span class="btn-label">Listen</span></button>
+<button id="tts-stop" title="Stop reading" style="display:none">⏹ <span class="btn-label">Stop</span></button>
+<button id="copyNewsText" onclick="copyNewsText()" title="Copy article">⎘ <span class="btn-label">Copy</span></button>
+<a id="source-link" class="btn" target="_blank" rel="noopener noreferrer" title="Open on Prothom Alo">↗ <span class="btn-label">Original</span></a>
+<button onclick="window.print()" title="Save as PDF">📄 <span class="btn-label">PDF</span></button>
+<button onclick="toggleTheme()" title="Switch light / dark mode" aria-label="Switch light or dark mode">🌓</button>
+<button onclick="closeModal()" title="Close (Esc)" aria-label="Close">✕</button>
+</div>
+<div class="modal-body" id="modal-body"><div id="modal-scroll-content"></div></div>
+<div class="modal-footer">
+<button id="page-prev-article">‹ Previous</button>
+<div><div id="modal-counter"></div><div id="tts-status"></div></div>
+<button id="page-next-article">Next ›</button>
+</div>
+</div>
+</div>
+<script>
 			const ProthomAloLogoURL = "https://media.prothomalo.com/prothomalo/import/default/2016/03/15/4d3620a7127d4a031a05a962fcc4b253-palo-logo.jpg";
 			// Removed unused ttsEnabled variable
 			let ttsUtterance = null;
@@ -531,15 +174,8 @@
 
 			// --- Utility Functions ---
 			function escapeHtml(unsafe) {
-				// console.log("html:" + unsafe); // Be careful logging large HTML strings
-				/* Basic escaping - consider a more robust library if needed */
-				/*
-                if (!unsafe) return "";
-				return unsafe.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, """).replace(/'/g, "'");
-                */
-				// Current implementation doesn't seem to need aggressive escaping for the used fields
-				return unsafe;
-			}
+return String(unsafe ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
 
 			const formatDate = (timestamp) => {
 				if (!timestamp) return "";
@@ -689,7 +325,9 @@
 				} else {
 					filteredArticles = allArticles.filter((article) => getCategoryFromUrl(article.story?.url) === category);
 				}
-				currentModalIndex = -1; // Reset modal index on filter change
+				const term = document.getElementById("search").value.trim().toLowerCase();
+if (term) filteredArticles = filteredArticles.filter((a) => a.story.headline.toLowerCase().includes(term));
+currentModalIndex = -1;
 			}
 
 			function createCardHtml(article, index) {
@@ -703,7 +341,7 @@
 				let isRead = readArticles.includes(originalLink);
 
 				return `
-			                  <div class="news-card ${isRead ? "read" : ""}" data-index="${index}" data-link="${originalLink}" onclick="openModalFromCard(${index})">
+			                  <div class="news-card ${isRead ? "read" : ""}" tabindex="0" role="button" data-index="${index}" data-link="${originalLink}" onclick="openModalFromCard(${index})">
 			                      <img src="${imageUrl}" alt="${escapeHtml(headline)}" class="card-image" loading="lazy" onerror="this.src='${ProthomAloLogoURL}'; this.onerror=null;">
 			                      <div class="card-meta">
 			                         ${category ? `<span class="card-category">${escapeHtml(category)}</span>` : "<span></span>"} <!-- Placeholder span for alignment -->
@@ -825,14 +463,16 @@
 
 				let contentHtml = "";
 
-				//set category in header too
-				document.getElementById("news-category").textContent = escapeHtml(articleData.category);
+				document.getElementById("source-link").href = articleData.originalLink;
+//set category in header too
+				document.getElementById("news-category").textContent = articleData.category;
 
 				try {
 					// Basic structure with meta, image, caption, summary
-					contentHtml = `
-			                     <div class="article-meta" style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; color: #555; flex-wrap: wrap; gap: 5px;">
-			                         <span>By: ${escapeHtml(articleData.author)}</span>
+					contentHtml = `<div class="story-side">
+<h2 class="modal-title" id="modal-title">${escapeHtml(articleData.headline)}</h2>
+<div class="article-meta">
+<span>By: ${escapeHtml(articleData.author)}</span>
 			                         <span>${articleData.publishedAt}</span>
 			                     </div>
 			                     <img src="${articleData.imageUrl}" alt="${escapeHtml(articleData.headline)}" class="modal-image" onerror="this.src='${ProthomAloLogoURL}'; this.onerror=null;">
@@ -843,7 +483,8 @@
 																  }</p>`
 																: ""
 														}
-			                     ${articleData.summary ? `<p class="modal-text" style="font-weight: bold; margin-bottom: 20px; font-size: 1.1em;">${escapeHtml(articleData.summary)}</p>` : ""}
+			                     </div><div class="story-text">
+${articleData.summary ? `<p class="modal-text lead">${escapeHtml(articleData.summary)}</p>` : ""}
 			                 `;
 
 					// Process cards for detailed content
@@ -864,14 +505,17 @@
 													contentHtml += `<div class="modal-text">${element.text}</div>`; // Allows HTML from source (use with caution)
 												}
 												break;
-											case "image":
+											case "title":
+if (element.text) contentHtml += `<h3 class="modal-subhead">${element.text}</h3>`;
+break;
+case "image":
 												if (element["image-s3-key"]) {
 													const imgUrl = `https://media.prothomalo.com/${element["image-s3-key"]}`;
 													const imgTitle = element.title || "";
 													const imgCaption = element.caption || "";
 													const imgAttr = element.attribution || "";
 													contentHtml += `
-                                                        <hr style="margin: 20px 0;">
+                                                        <hr>
                                                         <img src="${imgUrl}" alt="${escapeHtml(imgTitle || "Article image")}" class="modal-image" loading="lazy" onerror="this.style.display='none';">
                                                         ${imgCaption || imgAttr ? `<p class="modal-image-caption">${escapeHtml(imgCaption)} ${imgAttr ? ` [${escapeHtml(imgAttr)}]` : ""}</p>` : ""}
                                                         `;
@@ -899,17 +543,7 @@
 						contentHtml += "<p class='modal-text'><i>No detailed content available for this article.</i></p>";
 					}
 
-					// Footer with link and close button
-					contentHtml += `
-			                     <hr style="margin-top: 25px;">
-			                     <div class="bottom-container">
-								 <a href="${articleData.originalLink}" target="_blank" rel="noopener noreferrer"
-			                        style="display: inline-block; margin-top: 10px; margin-bottom: 5px; font-style: italic; color: #0056b3; text-decoration: underline; cursor: pointer;">
-			                        Read original on Prothom Alo
-			                     </a>
-								 <span id='CloseBtn' onclick="closeModal();">Close</span>
-								 </div>
-								 `;
+					contentHtml += `</div>`;
 				} catch (e) {
 					console.error("Error building modal content:", e, "Data:", articleData);
 					contentHtml = `<p class='error'>Error loading article content. Details: ${escapeHtml(e.message)}</p>`;
@@ -954,13 +588,14 @@
 					setupTTS(); // Reset TTS button states
 				}
 
-				modalTitle.textContent = articleData.headline; // Already plain text
+				
 				modalScrollContent.innerHTML = buildModalBodyHtml(articleData); // Build and set content
 
 				// *** Reset animation classes and set initial state for opening ***
 				modalScrollContent.className = "slide-in"; // Set directly to visible state
 
 				modal.style.display = "block";
+if (!history.state?.modal) history.pushState({ modal: true }, "");
 				document.body.style.overflow = "hidden"; // Prevent background scroll
 				modal.scrollTop = 0; // Scroll modal container to top
 
@@ -979,8 +614,8 @@
 
 					// Set initial state and visibility
 					updateNavigationButtons(); // Use the central function
-					pagePrevBtn.style.display = "block";
-					pageNextBtn.style.display = "block";
+					
+					
 				}
 				// --- End Page Navigation Button Logic ---
 
@@ -1039,8 +674,10 @@
 
 			// --- NEW: Function to update navigation button states ---
 			function updateNavigationButtons() {
-				if (pagePrevBtn && pageNextBtn) {
-					// Disable based on index boundaries OR if an animation is in progress
+				document.getElementById("modal-counter").textContent = currentModalIndex >= 0 ? `${currentModalIndex + 1} / ${filteredArticles.length}` : "";
+document.getElementById("modal-body").scrollTop = 0;
+if (pagePrevBtn && pageNextBtn) {
+// Disable based on index boundaries OR if an animation is in progress
 					pagePrevBtn.disabled = isAnimating || currentModalIndex <= 0;
 					pageNextBtn.disabled = isAnimating || currentModalIndex >= filteredArticles.length - 1;
 				}
@@ -1048,105 +685,26 @@
 
 			// --- REVISED Central function for modal navigation animation (Targeting .modal-content) ---
 			function navigateModal(direction) {
-				// direction: 1 for next, -1 for previous
-				if (isAnimating) return; // Don't allow navigation during animation
+const newIndex = currentModalIndex + direction;
+const data = getArticleDataByIndex(newIndex);
+if (!data) return;
+if (window.speechSynthesis) window.speechSynthesis.cancel();
+currentModalIndex = newIndex;
+const content = document.getElementById("modal-scroll-content");
+content.innerHTML = buildModalBodyHtml(data);
+if (!readArticles.includes(data.originalLink)) {
+readArticles.push(data.originalLink);
+localStorage.setItem("readArticles", JSON.stringify(readArticles));
+document.querySelector(`.news-card[data-index="${newIndex}"]`)?.classList.add("read");
+}
+updateNavigationButtons();
+setupTTS();
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+content.animate([{ transform: `translateX(${direction * 32}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
+}
+}
 
-				const newIndex = currentModalIndex + direction;
-				if (newIndex < 0 || newIndex >= filteredArticles.length) {
-					return; // Index out of bounds
-				}
-
-				const nextArticleData = getArticleDataByIndex(newIndex);
-				if (!nextArticleData) {
-					console.error("Failed to get article data for next index:", newIndex);
-					alert("Error: Could not load the next article's data.");
-					return; // Failed to get data
-				}
-
-				isAnimating = true;
-				updateNavigationButtons(); // Disable buttons during animation
-
-				// --- GET BOTH ELEMENTS ---
-				const modalContent = document.querySelector("#article-modal .modal-content"); // The element to slide
-				const modalScrollContent = document.getElementById("modal-scroll-content"); // The inner content area
-				const modal = document.getElementById("article-modal"); // The overlay/container
-
-				if (!modalContent || !modalScrollContent || !modal) {
-					console.error("Modal elements not found!");
-					isAnimating = false; // Reset flag
-					updateNavigationButtons();
-					return;
-				}
-
-				// Stop any ongoing TTS
-				if (window.speechSynthesis && window.speechSynthesis.speaking) {
-					window.speechSynthesis.cancel();
-					setupTTS(); // Reset TTS button states
-				}
-
-				// --- 1. Animate OUT the CURRENT modal ---
-				const slideOutTranslateX = direction === 1 ? "-100%" : "100%"; // Next -> Left, Prev -> Right
-				modalContent.style.transform = `translateX(${slideOutTranslateX})`; // Apply to modal-content
-				modalContent.style.opacity = "0"; // Apply to modal-content
-
-				// --- 2. AFTER slide-out completes, update content and slide IN ---
-				setTimeout(() => {
-					// Update core data
-					currentModalIndex = newIndex;
-
-					// Update modal header title (still inside modal-content, but updated before it appears)
-					const modalTitle = document.getElementById("modal-title");
-					if (modalTitle) modalTitle.textContent = nextArticleData.headline;
-
-					// --- UPDATE THE INNER CONTENT AREA ---
-					modalScrollContent.innerHTML = buildModalBodyHtml(nextArticleData);
-
-					// Mark new article as read
-					if (!readArticles.includes(nextArticleData.originalLink)) {
-						readArticles.push(nextArticleData.originalLink);
-						localStorage.setItem("readArticles", JSON.stringify(readArticles));
-						const cardElement = document.querySelector(`.news-card[data-index="${newIndex}"]`);
-						if (cardElement) cardElement.classList.add("read");
-					}
-
-					// --- Setup INCOMING modal's START position (Off-screen) ---
-					// Temporarily disable transitions on modal-content
-					modalContent.style.transition = "none";
-
-					const slideInStartX = direction === 1 ? "100%" : "-100%"; // Next comes from Right, Prev comes from Left
-					modalContent.style.transform = `translateX(${slideInStartX})`; // Apply to modal-content
-					modalContent.style.opacity = "0"; // Start invisible
-
-					// Force browser reflow on the element being animated
-					void modalContent.offsetWidth;
-
-					// --- 3. Re-enable transitions and Animate IN the NEW modal ---
-					modalContent.style.transition = ""; // Re-enable transitions defined in CSS
-
-					requestAnimationFrame(() => {
-						modalContent.style.transform = "translateX(0%)"; // Animate modal-content to center
-						modalContent.style.opacity = "1"; // Animate modal-content to visible
-					});
-
-					// Reset TTS setup for the new content (which is inside modalScrollContent)
-					setupTTS();
-
-					// Scroll modal overlay/container to top (important if modal was long)
-					if (modal) modal.scrollTop = 0;
-
-					// --- 4. Re-enable buttons AFTER the IN-animation completes ---
-					setTimeout(() => {
-						isAnimating = false; // Allow clicks/swipes again
-						updateNavigationButtons(); // Re-enable buttons based on the new index
-
-						// Optional cleanup of inline styles on modal-content
-						// modalContent.style.transform = '';
-						// modalContent.style.opacity = '';
-					}, animationDuration); // Wait for the slide-IN animation
-				}, animationDuration); // Wait for the slide-OUT animation to finish before swapping content
-			}
-
-			function showNextArticle() {
+function showNextArticle() {
 				if (!pageNextBtn || pageNextBtn.disabled) return; // Extra check
 				navigateModal(1); // 1 for next
 			}
@@ -1158,7 +716,8 @@
 
 			function setupSwipeGestures() {
 				const modalBody = document.getElementById("modal-body"); // Target the container that clips
-				if (!modalBody) return;
+				if (!modalBody || modalBody.dataset.swipe) return;
+modalBody.dataset.swipe = "1";
 
 				let touchstartX = 0;
 				let touchendX = 0;
@@ -1238,17 +797,18 @@
 
 				// Hide and cleanup page navigation buttons
 				if (pagePrevBtn) {
-					pagePrevBtn.style.display = "none";
+					
 					pagePrevBtn.removeEventListener("click", showPreviousArticle); // Cleanup listener
 				}
 				if (pageNextBtn) {
-					pageNextBtn.style.display = "none";
+					
 					pageNextBtn.removeEventListener("click", showNextArticle); // Cleanup listener
 				}
 				pagePrevBtn = null; // Clear references
 				pageNextBtn = null;
 
-				currentModalIndex = -1; // Reset index when modal is closed
+				currentModalIndex = -1;
+if (history.state?.modal) history.back();
 				isAnimating = false; // Reset animation flag just in case
 
 				// Optional: Clean up swipe listeners if modal is closed permanently?
@@ -1339,7 +899,7 @@
 					// Extract text to speak (robustly handle missing elements)
 					const title = document.getElementById("modal-title")?.textContent || "";
 					let textToSpeak = title ? title.trim() + ". " : ""; // Start with title if available
-					const bodyElements = modalContent.querySelectorAll(".modal-text, .modal-image-caption, blockquote");
+					const bodyElements = modalContent.querySelectorAll(".modal-text, .modal-subhead, .modal-image-caption, blockquote");
 					if (bodyElements) {
 						bodyElements.forEach((el) => {
 							const text = el.textContent?.trim();
@@ -1478,7 +1038,7 @@
 
 				if (modalContent) {
 					// Query for relevant text elements inside the content area
-					const elements = modalContent.querySelectorAll(".modal-text, .modal-image-caption, blockquote");
+					const elements = modalContent.querySelectorAll(".modal-text, .modal-subhead, .modal-image-caption, blockquote");
 					elements.forEach((el) => {
 						const text = el.textContent?.trim();
 						if (text) {
@@ -1539,7 +1099,33 @@
 
 			window.addEventListener("scroll", checkScroll, { passive: true }); // Use passive listener for scroll
 
-			// --- Initialization ---
+			window.addEventListener("popstate", () => {
+if (document.getElementById("article-modal").style.display === "block") closeModal();
+});
+document.getElementById("search").addEventListener("input", () => {
+filterArticlesByCategory(currentCategory);
+renderNewsCards(true);
+});
+document.getElementById("news-grid-container").addEventListener("keydown", (e) => {
+if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("news-card")) {
+e.preventDefault();
+openModalFromCard(Number(e.target.dataset.index));
+}
+});
+
+let pageTitle = document.title;
+window.addEventListener("beforeprint", () => {
+if (document.getElementById("article-modal").style.display !== "block") return;
+pageTitle = document.title;
+document.title = document.getElementById("modal-title")?.textContent || pageTitle;
+document.body.classList.add("printing");
+});
+window.addEventListener("afterprint", () => {
+document.body.classList.remove("printing");
+document.title = pageTitle;
+});
+
+// --- Initialization ---
 			document.addEventListener("DOMContentLoaded", () => {
 				displayCurrentDate();
 				fetchLatestNews();
