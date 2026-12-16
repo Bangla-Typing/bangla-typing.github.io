@@ -9,9 +9,25 @@
 let savedTheme;
 try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
 document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let zoomLevel;
+try { zoomLevel = Number(localStorage.getItem("zoom")); } catch (e) {}
+zoomLevel = zoomLevel || (innerWidth > 860 ? 150 : 100);
+function applyZoom() { document.documentElement.style.setProperty("--z", zoomLevel / 100); }
+function changeZoom(step) {
+zoomLevel = Math.min(200, Math.max(80, zoomLevel + step));
+applyZoom();
+try { localStorage.setItem("zoom", zoomLevel); } catch (e) {}
+}
+applyZoom();
+function labelTheme() {
+const dark = document.documentElement.dataset.theme === "dark";
+document.querySelectorAll(".theme-btn").forEach((b) => (b.textContent = dark ? "☀️ Light" : "🌙 Dark"));
+}
+document.addEventListener("DOMContentLoaded", labelTheme);
 function toggleTheme() {
 const root = document.documentElement;
 root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+labelTheme();
 try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
 }
 </script>
@@ -22,7 +38,7 @@ try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
 :root{--bg:#f3f4f6;--card:#fff;--text:#1c1f24;--muted:#626a75;--line:#e1e4e9;--red:#c8200f;color-scheme:light}
 :root[data-theme="dark"]{--bg:#121417;--card:#1b1e23;--text:#e8eaed;--muted:#9ca3ae;--line:#30353d;--red:#e0442f;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:1320px;padding:0 20px 30px;font-family:"Shurjo","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;line-height:1.55;background:var(--bg);color:var(--text)}
+body{margin:0 auto;max-width:none;padding:0 20px 30px;font-family:"Shurjo","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;line-height:1.55;background:var(--bg);color:var(--text)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;white-space:nowrap}
 button:hover:not(:disabled){border-color:var(--red)}
@@ -103,13 +119,19 @@ blockquote{border-left:4px solid var(--red);padding-left:14px;font-size:1.15rem}
 .modal-text p:last-child{margin-bottom:0}
 .modal-subhead{font-size:1.4rem;line-height:1.4;margin:1.5em 0 .6em}
 @media(max-width:860px){.btn{padding:6px 10px}.modal-header{overflow-x:auto}}
+body{zoom:var(--z,1)}
+.modal-image{max-height:calc(70vh / var(--z,1))}
+.modal-header{flex-wrap:wrap;justify-content:flex-end;overflow:visible}
+@media print{body,body.printing{zoom:1}}
 </style>
 	</head>
 	<body>
 		<header class="top">
 <div class="brand"><h1>Latest News from Prothom Alo</h1><div id="current-date"></div></div>
 <input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
-<button onclick="toggleTheme()" title="Switch light / dark mode" aria-label="Switch light or dark mode">🌓 Theme</button>
+<button onclick="changeZoom(-10)" title="Smaller text" aria-label="Decrease size">A−</button>
+<button onclick="changeZoom(10)" title="Bigger text" aria-label="Increase size">A+</button>
+<button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
 <button id="clear-read-btn">Clear read status</button>
 </header>
 		<div class="filter-controls">
@@ -136,7 +158,9 @@ blockquote{border-left:4px solid var(--red);padding-left:14px;font-size:1.15rem}
 <button id="copyNewsText" onclick="copyNewsText()" title="Copy article">⎘ <span class="btn-label">Copy</span></button>
 <a id="source-link" class="btn" target="_blank" rel="noopener noreferrer" title="Open on Prothom Alo">↗ <span class="btn-label">Original</span></a>
 <button onclick="window.print()" title="Save as PDF">📄 <span class="btn-label">PDF</span></button>
-<button onclick="toggleTheme()" title="Switch light / dark mode" aria-label="Switch light or dark mode">🌓</button>
+<button onclick="changeZoom(-10)" title="Smaller text" aria-label="Decrease size">A−</button>
+<button onclick="changeZoom(10)" title="Bigger text" aria-label="Increase size">A+</button>
+<button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
 <button onclick="closeModal()" title="Close (Esc)" aria-label="Close">✕</button>
 </div>
 <div class="modal-body" id="modal-body"><div id="modal-scroll-content"></div></div>
@@ -402,11 +426,8 @@ currentModalIndex = -1;
 					return;
 				}
 
-				const scrollPosition = window.innerHeight + window.scrollY;
-				const pageHeight = document.documentElement.scrollHeight; // Use scrollHeight for full page height
-				const threshold = 300; // Pixels from bottom
-
-				if (scrollPosition >= pageHeight - threshold) {
+				const feed = document.getElementById("news-feed-container");
+if (feed.getBoundingClientRect().bottom <= window.innerHeight + 300) {
 					loadMoreArticles();
 				}
 			}
