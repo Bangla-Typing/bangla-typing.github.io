@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Prothom Alo Reader",
+  "short_name": "News Reader",
+  "description": "Bilingual Bengali and English news reader",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f9fc",
+  "theme_color": "#1769d2",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

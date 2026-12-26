@@ -2,1157 +2,1610 @@
 <html lang="bn">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Latest News from Prothom Alo</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>Prothom Alo Reader</title>
+		<meta name="theme-color" content="#1769d2" />
+		<meta name="description" content="A lightweight bilingual Bengali and English news reader." />
+		<link rel="manifest" href="./manifest.webmanifest" />
+		<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+		<meta name="apple-mobile-web-app-title" content="News Reader" />
+		<style>
+			@font-face {
+				font-family: "Shurjo";
+				font-weight: 400;
+				font-display: swap;
+				src: local("Shurjo"), url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-6a682f6f610beeda14f0.woff2) format("woff2"),
+					url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-f516035cb806da4a249e.woff) format("woff");
+			}
+			@font-face {
+				font-family: "Shurjo";
+				font-weight: 700;
+				font-display: swap;
+				src: local("Shurjo"), url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-ef9e058ccc3a98d85030.woff2) format("woff2"),
+					url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-72cba63e779d86520525.woff) format("woff");
+			}
+			:root {
+				--bg: #f7f9fc;
+				--surface: #ffffff;
+				--card: #eef3f9;
+				--card-hover: #e3edf9;
+				--text: #172033;
+				--muted: #64748b;
+				--line: #dce4ee;
+				--primary: #1769d2;
+				--primary-dark: #0d4fa8;
+				--primary-soft: #e8f1ff;
+				--lh: 1.75;
+				color-scheme: light;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				font-size: calc(16px * var(--z, 1));
+			}
+			body {
+				margin: 0;
+				font-family: "Shurjo", "Noto Sans Bengali", "Segoe UI", sans-serif;
+				line-height: 1.5;
+				background: var(--bg);
+				color: var(--text);
+			}
+			button,
+			input,
+			.act {
+				font: inherit;
+				color: inherit;
+			}
+			button,
+			.act {
+				border: 0;
+				background: var(--surface);
+				border-radius: 12px;
+				padding: 9px 14px;
+				cursor: pointer;
+				text-decoration: none;
+				text-align: center;
+				transition: background 0.18s, transform 0.12s, color 0.18s;
+				-webkit-tap-highlight-color: transparent;
+			}
+			button,
+			.act {
+				box-shadow: 0 1px 2px #17365b12;
+			}
+			button:disabled {
+				box-shadow: none;
+			}
+			button:focus-visible,
+			.act:focus-visible,
+			input:focus-visible {
+				outline: 2px solid var(--primary);
+				outline-offset: 3px;
+			}
+			button:hover,
+			.act:hover {
+				background: var(--card-hover);
+			}
+			button:active,
+			.act:active {
+				transform: scale(0.98);
+			}
+			button:disabled {
+				opacity: 0.35;
+				pointer-events: none;
+			}
+			[hidden] {
+				display: none !important;
+			}
+			svg {
+				width: 20px;
+				height: 20px;
+				display: block;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2;
+				stroke-linecap: round;
+				stroke-linejoin: round;
+				flex: none;
+			}
+			.bar {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				padding: 10px 16px;
+				border-bottom: 1px solid var(--line);
+				background: var(--bg);
+			}
+			#top {
+				position: sticky;
+				top: 0;
+				z-index: 5;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				gap: 12px;
+				align-items: center;
+				transition: transform 0.2s;
+				background: var(--surface);
+				box-shadow: 0 2px 8px #18365b0b;
+			}
+			#top.away {
+				transform: translateY(-100%);
+			}
+			.grow {
+				flex: 1;
+				min-width: 0;
+			}
+			.brand {
+				min-width: 0;
+			}
+			h1 {
+				margin: 0;
+				font-size: 1.2rem;
+				letter-spacing: -0.01em;
+				color: var(--primary);
+				white-space: nowrap;
+			}
+			small,
+			.meta {
+				color: var(--muted);
+				font-size: 0.82rem;
+			}
+			.top-actions {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+			.icon-btn {
+				width: 42px;
+				height: 42px;
+				display: grid;
+				place-items: center;
+				padding: 9px;
+				border-radius: 50%;
+				background: transparent;
+			}
+			.icon-btn:hover {
+				background: var(--primary-soft);
+				color: var(--primary);
+			}
+			.search-wrap {
+				grid-column: 1/-1;
+				min-width: 0;
+				width: 100%;
+				padding: 0 16px 12px;
+			}
+			#search {
+				display: block;
+				width: 100%;
+				min-width: 0;
+				max-width: none;
+				height: 46px;
+				padding: 0 16px;
+				border: 1px solid var(--line);
+				border-radius: 24px;
+				background: #f1f5fa;
+				outline: none;
+			}
+			#search:focus {
+				border: 2px solid var(--primary);
+				background: #fff;
+				padding-left: 15px;
+			}
+			#cats,
+			#list,
+			#status {
+				max-width: 1200px;
+				margin-left: auto;
+				margin-right: auto;
+			}
+			#cats {
+				display: flex;
+				gap: 8px;
+				overflow-x: auto;
+				padding: 12px 16px;
+				scrollbar-width: none;
+			}
+			#cats button {
+				white-space: nowrap;
+				border-radius: 20px;
+				padding: 6px 15px;
+				font-size: 0.92rem;
+			}
+			[aria-pressed="true"] {
+				background: var(--primary) !important;
+				color: #fff !important;
+			}
+			#status {
+				padding: 8px 16px;
+				text-align: center;
+				color: var(--muted);
+			}
+			progress {
+				width: 100%;
+				height: 4px;
+				accent-color: var(--primary);
+				border-radius: 2px;
+			}
+			#list {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+				gap: 22px;
+				padding: 8px 16px 36px;
+			}
+			.card {
+				cursor: pointer;
+				content-visibility: auto;
+				contain-intrinsic-size: auto 120px;
+				border-radius: 16px;
+				padding: 10px;
+				background: var(--surface);
+				box-shadow: 0 2px 8px #17365b0d;
+				transition: transform 0.15s, box-shadow 0.15s;
+			}
+			.card:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 6px 18px #17365b16;
+			}
+			.card:hover h2 {
+				color: var(--primary);
+			}
+			.card img {
+				width: 100%;
+				aspect-ratio: 16/9;
+				object-fit: cover;
+				border-radius: 12px;
+				background: #eaf0f7;
+				margin-bottom: 6px;
+			}
+			.card h2 {
+				font-size: 1.1rem;
+				line-height: 1.4;
+				margin: 4px 0 6px;
+				transition: color 0.15s;
+			}
+			.card.read {
+				opacity: 0.55;
+			}
 
-		<script>
-let savedTheme;
-try { savedTheme = localStorage.getItem("theme"); } catch (e) {}
-document.documentElement.dataset.theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-let zoomLevel;
-try { zoomLevel = Number(localStorage.getItem("zoom")); } catch (e) {}
-zoomLevel = zoomLevel || (innerWidth > 860 ? 150 : 100);
-function applyZoom() { document.documentElement.style.setProperty("--z", zoomLevel / 100); }
-function changeZoom(step) {
-zoomLevel = Math.min(200, Math.max(80, zoomLevel + step));
-applyZoom();
-try { localStorage.setItem("zoom", zoomLevel); } catch (e) {}
-}
-applyZoom();
-function labelTheme() {
-const dark = document.documentElement.dataset.theme === "dark";
-document.querySelectorAll(".theme-btn").forEach((b) => (b.textContent = dark ? "☀️ Light" : "🌙 Dark"));
-}
-document.addEventListener("DOMContentLoaded", labelTheme);
-function toggleTheme() {
-const root = document.documentElement;
-root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-labelTheme();
-try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-}
-</script>
-<style>
-@font-face{font-family:"Shurjo";font-weight:400;font-display:swap;src:local("Shurjo"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-6a682f6f610beeda14f0.woff2) format("woff2"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_400_v2-f516035cb806da4a249e.woff) format("woff")}
-@font-face{font-family:"Shurjo";font-weight:700;font-display:swap;src:local("Shurjo"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-ef9e058ccc3a98d85030.woff2) format("woff2"),url(https://assets.prothomalo.com/prothomalo/assets/ShurjoWeb_700_v2-72cba63e779d86520525.woff) format("woff")}
+			/* Mobile-only list view */
+			@media (max-width: 860px) {
+				.rows #list {
+					display: block;
+					max-width: 760px;
+				}
+				.rows .card {
+					display: flex;
+					flex-direction: row-reverse;
+					gap: 12px;
+					align-items: center;
+					padding: 12px 0;
+					border-bottom: 1px solid var(--line);
+					border-radius: 0;
+				}
+				.rows .card:hover {
+					transform: none;
+				}
+				.rows .card img {
+					width: 6.5rem;
+					aspect-ratio: 4/3;
+					flex: none;
+					margin-bottom: 0;
+				}
+			}
+			@media (min-width: 861px) {
+				#listRow {
+					display: none !important;
+				}
+				dialog {
+					margin: auto;
+					border-radius: 18px;
+					box-shadow: 0 20px 50px #0004;
+				}
+			}
 
-:root{--bg:#f3f4f6;--card:#fff;--text:#1c1f24;--muted:#626a75;--line:#e1e4e9;--red:#c8200f;color-scheme:light}
-:root[data-theme="dark"]{--bg:#121417;--card:#1b1e23;--text:#e8eaed;--muted:#9ca3ae;--line:#30353d;--red:#e0442f;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:none;padding:0 20px 30px;font-family:"Shurjo","Noto Sans Bengali","Segoe UI",Tahoma,sans-serif;line-height:1.55;background:var(--bg);color:var(--text)}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;white-space:nowrap}
-button:hover:not(:disabled){border-color:var(--red)}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-h1{color:var(--red);font-size:clamp(1.4rem,4vw,2rem);margin:0}
-hr{border:0;border-top:1px solid var(--line)}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 0 8px}
-.top .brand{margin-right:auto}
-#current-date{color:var(--muted);font-size:.9rem}
-#search{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:260px;max-width:100%}
-.filter-controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:10px}
-.filter-container{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:thin}
-.filter-btn{border-radius:20px}
-.filter-btn.active{background:var(--red);border-color:var(--red);color:#fff}
-.news-grid-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
-.news-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
-.news-card:hover{border-color:var(--red)}
-.news-card.read{opacity:.62}
-.news-card.read::after{content:"✓ Read";position:absolute;top:8px;right:8px;background:#27733f;color:#fff;font-size:12px;padding:2px 8px;border-radius:5px}
-.card-image{width:100%;aspect-ratio:16/9;object-fit:cover}
-.card-meta{display:flex;justify-content:space-between;gap:8px;padding:10px 14px 0;font-size:.78rem;color:var(--muted)}
-.card-category{color:var(--red);font-weight:600}
-.card-content{padding:4px 14px 12px}
-.card-title,.card-description{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-.card-title{-webkit-line-clamp:3;font-size:1.1rem;line-height:1.4;margin:4px 0 6px}
-.card-description{-webkit-line-clamp:2;font-size:.92rem;color:var(--muted);margin:0}
-.loading,.loading-more,.no-more-articles,.error{grid-column:1/-1;text-align:center;padding:24px;color:var(--muted)}
-.loading-more,.no-more-articles{display:none}
-.error{color:var(--red)}
-.article-modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);padding:2.5vh 2vw;overflow:hidden}
-.modal-content{display:flex;flex-direction:column;width:100%;max-width:900px;height:100%;margin:auto;background:var(--card);border-radius:12px;overflow:hidden;}
-.modal-header,.modal-footer{display:flex;align-items:center;gap:8px;padding:10px 16px}
-.modal-header{border-bottom:3px solid var(--red)}
-.modal-footer{border-top:1px solid var(--line);justify-content:space-between;padding-bottom:max(10px,env(safe-area-inset-bottom))}
-.modal-footer button{min-width:120px}
-.news-category{font-weight:700;color:var(--red);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#modal-counter,#tts-status{font-size:.85rem;color:var(--muted);text-align:center}
-.modal-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
-#modal-scroll-content{max-width:760px;margin:0 auto;padding:22px 24px}
-.modal-title{font-size:clamp(1.35rem,2.2vw,1.9rem);line-height:1.45;margin:0 0 8px}
-.article-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--muted);margin-bottom:14px}
-.modal-image{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:8px;margin:0 0 8px}
-.modal-image-caption{font-size:.85rem;color:var(--muted);margin:0 0 16px}
-.modal-text{font-size:1.12rem;line-height:1.85;margin-bottom:1em}
-.modal-text.lead{font-weight:600}
-.modal-text a,.source a{color:var(--red)}
-blockquote{border-left:4px solid var(--red);padding-left:14px;font-size:1.15rem}
-@media(max-width:860px){
- body{padding:0 12px 24px}
- #search{width:100%}
- .article-modal{padding:0}
- .modal-content{border-radius:0}
- #modal-scroll-content{padding:16px}
- .modal-header{padding:8px 10px;gap:6px}
- .modal-header button{padding:6px 10px}
- .btn-label{display:none}
- .modal-footer button{min-width:96px}
-}
-.article-modal{padding:0}
-.modal-content{max-width:none;border-radius:0}
-#modal-scroll-content{max-width:none;padding:22px clamp(16px,4vw,56px)}
-.modal-image{max-height:70vh}
-@media print{
- :root,:root[data-theme="dark"]{--bg:#fff;--card:#fff;--text:#000;--muted:#444;--line:#ccc;--red:#c8200f;color-scheme:light}
- body.printing{max-width:none;padding:0;margin:0;overflow:visible!important}
- .printing>*:not(#article-modal),.printing .modal-header,.printing .modal-footer{display:none!important}
- .printing .article-modal{position:static;overflow:visible;background:none}
- .printing .modal-content,.printing .modal-body{display:block;height:auto;overflow:visible}
- .printing #modal-scroll-content{padding:0}
- .printing .modal-image{max-height:110mm;break-inside:avoid}
-}
-.btn{border:1px solid var(--line);border-radius:8px;padding:7px 14px;color:inherit;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:var(--red)}
-.modal-title{font-weight:700;line-height:1.35}
-.modal-text{font-size:1.2rem;line-height:1.7;margin:0 0 1.1em}
-.modal-text p{margin:0 0 1.1em}
-.modal-text p:last-child{margin-bottom:0}
-.modal-subhead{font-size:1.4rem;line-height:1.4;margin:1.5em 0 .6em}
-@media(max-width:860px){.btn{padding:6px 10px}.modal-header{overflow-x:auto}}
-body{zoom:var(--z,1)}
-.modal-image{max-height:calc(70vh / var(--z,1))}
-.modal-header{flex-wrap:wrap;justify-content:flex-end;overflow:visible}
-@media print{body,body.printing{zoom:1}}
-</style>
+			/* Reader */
+			#reader {
+				position: fixed;
+				inset: 0;
+				z-index: 10;
+				display: flex;
+				flex-direction: column;
+				background: var(--bg);
+			}
+			#line {
+				height: 3px;
+				width: 0;
+				background: var(--primary);
+				transition: width 0.1s;
+			}
+			#body {
+				flex: 1;
+				overflow-y: auto;
+			}
+			#article {
+				max-width: 740px;
+				margin: auto;
+				padding: 20px 18px 40px;
+				font-size: 1.15rem;
+				line-height: var(--lh);
+			}
+			#article h2 {
+				font-size: 1.6rem;
+				line-height: 1.35;
+				margin: 0 0 10px;
+			}
+			#article img {
+				max-width: 100%;
+				height: auto;
+				display: block;
+				margin: 16px auto 6px;
+				border-radius: 10px;
+			}
+			#article a {
+				color: var(--primary);
+			}
+			blockquote {
+				margin: 1.2em 0;
+				padding: 4px 0 4px 16px;
+				border-left: 4px solid var(--primary);
+				font-style: italic;
+			}
+			.speaking {
+				background: color-mix(in srgb, var(--primary) 14%, transparent);
+				border-radius: 4px;
+			}
+			#foot {
+				justify-content: space-between;
+				gap: 12px;
+				border: 0;
+				border-top: 1px solid var(--line);
+				padding: 12px 18px;
+				padding-bottom: max(12px, env(safe-area-inset-bottom));
+			}
+			#foot button {
+				display: inline-flex;
+				align-items: center;
+				gap: 6px;
+				min-width: 5.8rem;
+				justify-content: center;
+			}
+			#listen {
+				background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+				color: var(--primary);
+				font-weight: 700;
+			}
+			#listen:hover {
+				background: color-mix(in srgb, var(--primary) 17%, var(--surface));
+			}
+			.reader-tools {
+				display: flex;
+				align-items: center;
+				gap: 7px;
+			}
+			.reader-tools button {
+				min-width: 42px;
+				height: 42px;
+				display: grid;
+				place-items: center;
+				padding: 8px;
+			}
+			.reader-tools #listen {
+				width: 42px;
+				padding: 8px;
+			}
+			.reader-tools #listen .listen-label {
+				display: none;
+			}
+			#close {
+				width: 42px;
+				height: 42px;
+				padding: 8px;
+				display: grid;
+				place-items: center;
+			}
+			.reader-tools #fullscreen {
+				background: transparent;
+				color: var(--muted);
+			}
+			.reader-tools #fullscreen:hover {
+				background: var(--primary-soft);
+				color: var(--primary);
+			}
+			#article .para {
+				margin: 0 0 1.05em;
+			}
+			#article h3.para {
+				font-size: 1.2em;
+				line-height: 1.45;
+				margin-top: 1.5em;
+			}
+			#article .meta {
+				line-height: 1.5;
+				margin-bottom: 1.1em;
+			}
+			#article img {
+				box-shadow: 0 2px 12px #0000000d;
+			}
+
+			/* Settings Sheet */
+			dialog {
+				width: min(460px, 100%);
+				max-width: 100%;
+				max-height: 88vh;
+				margin: auto auto 0;
+				padding: 14px 18px 18px;
+				border: 0;
+				border-radius: 24px 24px 0 0;
+				background: var(--surface);
+				color: var(--text);
+				box-shadow: 0 -8px 32px #17365b1a;
+			}
+			dialog::backdrop {
+				background: #0008;
+				backdrop-filter: blur(2px);
+			}
+			.handle {
+				width: 38px;
+				height: 4px;
+				border-radius: 4px;
+				background: var(--line);
+				margin: 0 auto 10px;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				padding: 12px 0;
+				border-bottom: 1px solid var(--line);
+			}
+			.row select,
+			.row input[type="range"] {
+				max-width: 58%;
+				min-width: 120px;
+			}
+			.row select {
+				padding: 9px 12px;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				background: var(--bg);
+				color: var(--text);
+			}
+			.settings-section {
+				margin: 14px 0 4px;
+				color: var(--primary);
+				font-size: 0.88rem;
+				font-weight: 700;
+				letter-spacing: 0.02em;
+			}
+			.lbl {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				font-weight: 500;
+			}
+			.lbl svg {
+				color: var(--muted);
+			}
+			.seg {
+				display: flex;
+				gap: 5px;
+			}
+			.seg button {
+				min-width: 3.4rem;
+				padding: 7px 10px;
+				font-size: 0.9rem;
+				border-radius: 20px;
+			}
+			/* Accessible toggle switches */
+			.switch {
+				position: relative;
+				display: inline-flex;
+				align-items: center;
+				flex: none;
+				width: 48px;
+				height: 28px;
+			}
+			.switch input {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				opacity: 0;
+				cursor: pointer;
+				z-index: 2;
+			}
+			.switch-track {
+				position: absolute;
+				inset: 0;
+				border-radius: 99px;
+				background: var(--line);
+				transition: background 0.2s;
+			}
+			.switch-track:after {
+				content: "";
+				position: absolute;
+				top: 4px;
+				left: 4px;
+				width: 20px;
+				height: 20px;
+				border-radius: 50%;
+				background: #fff;
+				box-shadow: 0 1px 3px #0003;
+				transition: transform 0.2s;
+			}
+			.switch input:checked + .switch-track {
+				background: var(--primary);
+			}
+			.switch input:checked + .switch-track:after {
+				transform: translateX(20px);
+			}
+			.switch input:focus-visible + .switch-track {
+				outline: 2px solid var(--primary);
+				outline-offset: 3px;
+			}
+			.row:has(.switch) {
+				cursor: pointer;
+			}
+			.acts {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				margin-top: 14px;
+			}
+			.acts button,
+			.acts .act,
+			.btn-full {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 7px;
+				font-size: 0.94rem;
+			}
+			.btn-full {
+				width: 100%;
+				margin-top: 10px;
+				padding: 11px 14px;
+			}
+			.btn-done {
+				background: var(--primary);
+				color: #fff;
+				font-weight: 700;
+				margin-top: 12px;
+			}
+			.btn-done:hover {
+				background: var(--primary);
+				filter: brightness(1.08);
+			}
+			#toast {
+				position: fixed;
+				left: 50%;
+				transform: translateX(-50%);
+				bottom: 80px;
+				z-index: 20;
+				padding: 10px 18px;
+				border-radius: 99px;
+				background: #222;
+				color: #fff;
+				font-size: 0.92rem;
+				box-shadow: 0 6px 20px #0004;
+				white-space: nowrap;
+			}
+			@media (max-width: 600px) {
+				#top {
+					padding: 10px 12px;
+				}
+				.search-wrap {
+					padding: 0 12px 10px;
+				}
+				.top-actions {
+					gap: 2px;
+				}
+				.icon-btn {
+					width: 40px;
+					height: 40px;
+				}
+			}
+			@media (max-width: 420px) {
+				#article {
+					padding: 18px 16px 32px;
+					font-size: 1.08rem;
+				}
+				.bar {
+					gap: 8px;
+					padding-left: 12px;
+					padding-right: 12px;
+				}
+				#foot .meta {
+					display: none;
+				}
+			}
+			@media print {
+				:root,
+				:root[data-theme] {
+					--bg: #fff;
+					--card: #fff;
+					--text: #000;
+					--muted: #444;
+					--line: #ccc;
+					--primary: #1769d2;
+					color-scheme: light;
+				}
+				body {
+					background: #fff;
+					color: #000;
+					overflow: visible !important;
+				}
+				.speaking {
+					background: none;
+				}
+				#top,
+				#cats,
+				#status,
+				#list,
+				#reader > .bar,
+				#line,
+				#toast,
+				dialog {
+					display: none !important;
+				}
+				#reader {
+					position: static;
+					display: block;
+				}
+				#body {
+					overflow: visible;
+				}
+				html {
+					font-size: 16px;
+				}
+			}
+
+			input[type="range"] {
+				accent-color: var(--primary);
+			}
+			select:focus-visible,
+			input[type="range"]:focus-visible {
+				outline: 2px solid var(--primary);
+				outline-offset: 2px;
+			}
+			button {
+				font-weight: 600;
+			}
+			.btn-done {
+				border-radius: 24px;
+				box-shadow: 0 2px 6px #1769d233;
+			}
+			#status button {
+				color: var(--primary);
+			}
+			#reader:fullscreen {
+				background: var(--bg);
+				width: 100%;
+				height: 100%;
+			}
+			@media (display-mode: standalone) {
+				#install {
+					display: none !important;
+				}
+			}
+		
+			:root { --on-primary: #fff; }
+			:root[data-theme="sepia"] { --bg:#f4ecd8; --surface:#faf3e0; --card:#ece0c4; --card-hover:#e6d8b8; --text:#433422; --muted:#7c6a4f; --line:#ddcda9; --primary:#8a4f16; --primary-soft:#eadbb8; }
+			:root[data-theme="dark"] { --bg:#10151d; --surface:#19212c; --card:#222c3a; --card-hover:#2a3647; --text:#e3e9f1; --muted:#96a3b5; --line:#2e3949; --primary:#76adff; --primary-soft:#1e3454; --on-primary:#0b1524; color-scheme:dark; }
+			[aria-pressed="true"], .btn-done, .btn-done:hover { color: var(--on-primary) !important; }
+			#search, #search:focus { background: var(--bg); }
+			#reader { color: var(--text); }
+			#body { overflow-x: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior: contain; }
+			#article.dragging { will-change: transform; user-select: none; }
+			.seg { flex-wrap: wrap; justify-content: flex-end; }
+			#adv { margin-top: 10px; }
+			#adv summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--line); }
+			input[type="color"] { width: 56px; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+			.ph { display: grid; place-items: center; width: 100%; aspect-ratio: 16/5; border-radius: 12px; background: var(--card); color: var(--muted); margin-bottom: 6px; }
+			.ph svg { width: 28px; height: 28px; opacity: 0.45; }
+			#article .ph { aspect-ratio: auto; height: 96px; margin: 16px 0 6px; }
+			@media (max-width: 860px) { .rows .card .ph { width: 6.5rem; aspect-ratio: 4/3; flex: none; margin: 0; } }
+			#fab { display: none; }
+			#reader.full > .bar, #reader.full > #line { display: none; }
+			#reader.full #article { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 96px; }
+			#reader.full #fab { display: flex; gap: 6px; position: absolute; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 6px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 20px #0004; }
+			#fab button { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%; }
+			#fab .listen-label { display: none; }
+			@media print { #reader { --text:#000 !important; --bg:#fff !important; --muted:#444 !important; } #fab { display: none !important; } }
+		</style>
 	</head>
 	<body>
-		<header class="top">
-<div class="brand"><h1>Latest News from Prothom Alo</h1><div id="current-date"></div></div>
-<input id="search" type="search" placeholder="Search headlines" aria-label="Search headlines">
-<button onclick="changeZoom(-10)" title="Smaller text" aria-label="Decrease size">A−</button>
-<button onclick="changeZoom(10)" title="Bigger text" aria-label="Increase size">A+</button>
-<button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
-<button id="clear-read-btn">Clear read status</button>
-</header>
-		<div class="filter-controls">
-			<div id="filter-container" class="filter-container"></div>
-
-			<!-- Clear Read Button -->
-		</div>
-
-		<div id="news-feed-container">
-			<!-- Wrapper for grid + loading indicators -->
-			<div id="news-grid-container" class="news-grid-container">
-				<div class="loading">Loading latest news...</div>
+		<header id="top">
+			<div class="brand">
+				<h1>Prothom Alo</h1>
+				<small id="date"></small>
 			</div>
-			<div id="loading-more" class="loading-more">Loading more articles...</div>
-			<div id="no-more-articles" class="no-more-articles">No more articles to load</div>
-		</div>
+			<div class="top-actions">
+				<button id="find" class="icon-btn" aria-label="Search" title="Search">
+					<svg viewBox="0 0 24 24">
+						<circle cx="11" cy="11" r="7" />
+						<path d="m21 21-5-5" />
+					</svg>
+				</button>
+				<button id="install" class="icon-btn" aria-label="Install app" title="Install app" hidden>
+					<svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" /></svg>
+				</button>
+				<button class="opts icon-btn" aria-label="Settings" title="Settings">
+					<svg viewBox="0 0 24 24">
+						<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+						<path
+							d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.9Z"
+						/>
+					</svg>
+				</button>
+			</div>
+			<div class="search-wrap" id="searchWrap" hidden><input id="search" type="search" placeholder="Search headlines..." autocomplete="off" aria-label="Search headlines" /></div>
+		</header>
+		<nav id="cats"></nav>
+		<div id="status"></div>
+		<main id="list"></main>
 
-		<div id="article-modal" class="article-modal">
-<div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-<div class="modal-header">
-<span id="news-category" class="news-category"></span>
-<button id="tts-play" title="Read aloud">🔊 <span class="btn-label">Listen</span></button>
-<button id="tts-stop" title="Stop reading" style="display:none">⏹ <span class="btn-label">Stop</span></button>
-<button id="copyNewsText" onclick="copyNewsText()" title="Copy article">⎘ <span class="btn-label">Copy</span></button>
-<a id="source-link" class="btn" target="_blank" rel="noopener noreferrer" title="Open on Prothom Alo">↗ <span class="btn-label">Original</span></a>
-<button onclick="window.print()" title="Save as PDF">📄 <span class="btn-label">PDF</span></button>
-<button onclick="changeZoom(-10)" title="Smaller text" aria-label="Decrease size">A−</button>
-<button onclick="changeZoom(10)" title="Bigger text" aria-label="Increase size">A+</button>
-<button class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
-<button onclick="closeModal()" title="Close (Esc)" aria-label="Close">✕</button>
-</div>
-<div class="modal-body" id="modal-body"><div id="modal-scroll-content"></div></div>
-<div class="modal-footer">
-<button id="page-prev-article">‹ Previous</button>
-<div><div id="modal-counter"></div><div id="tts-status"></div></div>
-<button id="page-next-article">Next ›</button>
-</div>
-</div>
-</div>
-<script>
-			const ProthomAloLogoURL = "https://media.prothomalo.com/prothomalo/import/default/2016/03/15/4d3620a7127d4a031a05a962fcc4b253-palo-logo.jpg";
-			// Removed unused ttsEnabled variable
-			let ttsUtterance = null;
+		<section id="reader" hidden>
+			<div class="bar">
+				<button id="close" aria-label="Close">
+					<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button
+				><span id="cat" class="grow" style="font-weight: 700"></span>
+				<div class="reader-tools">
+					<button id="listen" aria-label="Listen to article" title="Listen">
+						<svg viewBox="0 0 24 24">
+							<path d="M11 5 6 9H3v6h3l5 4V5Z" />
+							<path d="M15 9a5 5 0 0 1 0 6M18 5a10 10 0 0 1 0 14" />
+						</svg></button
+					><button id="fullscreen" aria-label="Enter full screen" title="Full screen">
+						<svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" /></svg></button
+					><button class="opts" aria-label="Reading settings" title="Reading settings" style="font-weight: 700">Aa</button>
+				</div>
+			</div>
+			<div id="line"></div>
+			<div id="body"><article id="article"></article></div>
+			<div id="fab"><button id="exitFull" aria-label="Exit full screen" title="Exit full screen"><svg viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button></div>
+			<div id="foot" class="bar"><button id="prev">‹ Prev</button><span class="meta">Swipe to navigate</span><button id="next">Next ›</button></div>
+		</section>
 
-			let allArticles = [];
-			let filteredArticles = [];
-			let displayedArticleCount = 0;
-			const initialLoadCount = 20;
-			const loadMoreCount = 10;
-			let currentCategory = "all";
-			let categories = [];
-			let readArticles = JSON.parse(localStorage.getItem("readArticles")) || [];
-			let isLoading = false;
-			let isAnimating = false; // Flag to prevent overlapping animations/clicks
-			let currentModalIndex = -1;
-			const animationDuration = 200; // MUST match CSS transition duration in milliseconds
+		<dialog id="sheet">
+			<div class="handle"></div>
 
-			let availableVoices = [];
-			let ttsInitializationAttempted = false; // Flag to prevent repeated initial calls
+			<div class="settings-section">Reading appearance</div>
 
-			// References to page navigation buttons (declared globally for easier access)
-			let pagePrevBtn = null;
-			let pageNextBtn = null;
+			<div class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"></path></svg>
+					Text size
+				</span>
+				<span class="seg">
+					<button type="button" data-size="-0.1">A−</button>
+					<button type="button" data-size="0.1">A+</button>
+				</span>
+			</div>
 
-			// --- Utility Functions ---
-			function escapeHtml(unsafe) {
-return String(unsafe ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
+			<div class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<circle cx="12" cy="12" r="4"></circle>
+						<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+					</svg>
+					Theme
+				</span>
+				<span class="seg">
+					<button type="button" data-k="theme" data-v="light" data-t="whiteBlue">White + blue</button><button type="button" data-k="theme" data-v="sepia" data-t="sepia">Sepia</button><button type="button" data-k="theme" data-v="dark" data-t="dark">Dark</button>
+				</span>
+			</div>
 
-			const formatDate = (timestamp) => {
-				if (!timestamp) return "";
+			<label id="listRow" class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<line x1="8" y1="6" x2="21" y2="6"></line>
+						<line x1="8" y1="12" x2="21" y2="12"></line>
+						<line x1="8" y1="18" x2="21" y2="18"></line>
+						<line x1="3" y1="6" x2="3.01" y2="6"></line>
+						<line x1="3" y1="12" x2="3.01" y2="12"></line>
+						<line x1="3" y1="18" x2="3.01" y2="18"></line>
+					</svg>
+					List view
+				</span>
+				<span class="switch">
+					<input type="checkbox" data-c="rows" />
+					<span class="switch-track"></span>
+				</span>
+			</label>
+
+			<label class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<rect x="3" y="3" width="18" height="18" rx="2"></rect>
+						<circle cx="8.5" cy="8.5" r="1.5"></circle>
+						<path d="m21 15-5-5L5 21"></path>
+					</svg>
+					Data saver (no images)
+				</span>
+				<span class="switch">
+					<input type="checkbox" data-c="saver" />
+					<span class="switch-track"></span>
+				</span>
+			</label>
+
+			<label class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+						<circle cx="12" cy="12" r="3"></circle>
+					</svg>
+					Unread only
+				</span>
+				<span class="switch">
+					<input type="checkbox" data-c="unread" />
+					<span class="switch-track"></span>
+				</span>
+			</label>
+
+			<div id="artActs" class="acts">
+				<button type="button" id="copy">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<rect x="9" y="9" width="13" height="13" rx="2"></rect>
+						<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+					</svg>
+					Copy text
+				</button>
+				<button type="button" id="share">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<circle cx="18" cy="5" r="3"></circle>
+						<circle cx="6" cy="12" r="3"></circle>
+						<circle cx="18" cy="19" r="3"></circle>
+						<path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"></path>
+					</svg>
+					Share
+				</button>
+				<a id="source" class="act" target="_blank" rel="noopener">
+					<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"></path></svg>
+					Original
+				</a>
+				<button type="button" id="pdf">
+					<svg aria-hidden="true" viewBox="0 0 24 24">
+						<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+						<rect x="6" y="14" width="12" height="8"></rect>
+					</svg>
+					Save PDF
+				</button>
+			</div>
+
+			<details id="adv"><summary data-t="advanced">Advanced settings</summary>
+<div class="row">
+				<label for="uiLang" class="lbl">Interface language</label>
+				<select id="uiLang">
+					<option value="en">English</option>
+					<option value="bn">বাংলা</option>
+				</select>
+			</div>
+
+			<div class="row">
+				<span class="lbl">
+					<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 6H3M21 12H3M21 18H3"></path></svg>
+					Spacing
+				</span>
+				<span class="seg">
+					<button type="button" data-k="lh" data-v="1.6">Tight</button>
+					<button type="button" data-k="lh" data-v="1.75">Normal</button>
+					<button type="button" data-k="lh" data-v="2.1">Airy</button>
+				</span>
+			</div>
+
+			<div class="row"><label for="fgColor" class="lbl" data-t="textColor">Text colour</label><input type="color" id="fgColor" /></div>
+<div class="row"><label for="bgColor" class="lbl" data-t="bgColor">Background colour</label><input type="color" id="bgColor" /></div>
+<button type="button" id="resetColors" class="btn-full" data-t="reset">Reset colours</button>
+<div class="row">
+				<label for="fontSelect" class="lbl">Reading font</label>
+				<select id="fontSelect">
+					<option value="Shurjo">Shurjo (default)</option>
+					<option value="Noto Sans Bengali">Noto Sans Bengali</option>
+					<option value="SolaimanLipi">SolaimanLipi</option>
+					<option value="Kalpurush">Kalpurush</option>
+					<option value="Siyam Rupali">Siyam Rupali</option>
+					<option value="Hind Siliguri">Hind Siliguri</option>
+					<option value="system">System default</option>
+				</select>
+			</div>
+
+			<div class="settings-section">Text to speech</div>
+
+			<div class="row">
+				<label for="voiceSelect" class="lbl">Speech voice</label>
+				<select id="voiceSelect">
+					<option value="">System default</option>
+				</select>
+			</div>
+
+			<div class="row">
+				<label for="speechLang" class="lbl">Speech language</label>
+				<select id="speechLang">
+					<option value="auto">Auto (article)</option>
+					<option value="bn-BD">বাংলা (Bangladesh)</option>
+					<option value="bn-IN">বাংলা (India)</option>
+					<option value="en-US">English (US)</option>
+					<option value="en-GB">English (UK)</option>
+				</select>
+			</div>
+
+			<div class="row">
+				<label for="rateRange" class="lbl">Speed <output id="rateOut">1.0×</output></label>
+				<input id="rateRange" type="range" min=".5" max="2" step=".1" value="1" />
+			</div>
+
+			<div class="row">
+				<label for="pitchRange" class="lbl">Pitch <output id="pitchOut">1.0</output></label>
+				<input id="pitchRange" type="range" min=".5" max="2" step=".1" value="1" />
+			</div>
+
+			<div class="row">
+				<label for="volumeRange" class="lbl">Volume <output id="volumeOut">1.0</output></label>
+				<input id="volumeRange" type="range" min="0" max="1" step=".1" value="1" />
+			</div>
+
+			<button type="button" id="clear" class="btn-full">
+				<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+				Clear read marks
+			</button>
+			</details>
+
+			<button type="button" id="done" class="btn-full btn-done">
+				<svg aria-hidden="true" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+				Done
+			</button>
+		</dialog>
+		<div id="toast" role="status" hidden></div>
+
+		<script>
+			const $ = (s) => document.querySelector(s),
+				$$ = (s) => [...document.querySelectorAll(s)];
+			const load = (k, d) => {
 				try {
-					return new Date(timestamp).toLocaleDateString("en-US", {
-						year: "numeric",
-						month: "short",
-						day: "numeric",
-						hour: "2-digit",
-						minute: "2-digit",
-						hour12: true,
-					});
-				} catch (e) {
-					console.error("Error formatting date:", e);
-					return "";
+					return JSON.parse(localStorage.getItem(k)) ?? d;
+				} catch {
+					return d;
 				}
 			};
-
-			const getCategoryFromUrl = (url) => {
-				if (!url) return "";
-				const urlParts = url.split("/");
-				if (urlParts.length > 3) {
-					// Handle potential empty category names after splitting
-					const categoryPart = urlParts[3];
-					if (!categoryPart) return "General"; // Assign a default if empty
-					return categoryPart.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
-				}
-				return "General"; // Assign a default if no category found
+			const save = (k, v) => {
+				try {
+					localStorage.setItem(k, JSON.stringify(v));
+				} catch {}
 			};
+			const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+			const isDesktop = () => innerWidth > 860;
+			const prefs = {
+				z: isDesktop() ? 1.15 : 1,
+				lh: 1.75,
+				rate: 1,
+				pitch: 1,
+				volume: 1,
+				rows: !isDesktop(),
+				saver: false,
+				unread: false,
+				theme: "light",
+				font: "Shurjo",
+				uiLang: "en",
+				fg: "",
+				bgc: "",
+				speechLang: "auto",
+				voiceURI: "",
+				...load("reader", {}),
+			};
+			const i18n = {
+				en: {
+					search: "Search headlines...",
+					all: "All",
+					noResults: "No matching articles.",
+					loading: "Getting all news…",
+					prev: "‹ Prev",
+					next: "Next ›",
+					swipe: "Swipe to navigate",
+					listen: "Listen",
+					stop: "Stop",
+					settings: "Settings",
+					font: "Reading font",
+					voice: "Speech voice",
+					speed: "Speed",
+					pitch: "Pitch",
+					volume: "Volume",
+					language: "Interface language",
+					speechLanguage: "Speech language",
+					dataSaver: "Data saver (no images)",
+					unread: "Unread only",
+					list: "List view",
+					done: "Done",
+					copy: "Copy text",
+					share: "Share",
+					original: "Original",
+					pdf: "Save PDF",
+					clear: "Clear read marks",
+					whiteBlue: "White + blue",
+					autoVoice: "Auto (article)",
+					noContent: "No content available.",
+					readTime: "min read",
+					sepia: "Sepia",
+					dark: "Dark",
+					advanced: "Advanced settings",
+					textColor: "Text colour",
+					bgColor: "Background colour",
+					reset: "Reset colours",
+				},
+				bn: {
+					search: "শিরোনাম খুঁজুন...",
+					all: "সব",
+					noResults: "কোনো সংবাদ পাওয়া যায়নি।",
+					loading: "সংবাদ লোড হচ্ছে…",
+					prev: "‹ আগের",
+					next: "পরের ›",
+					swipe: "পাশে সোয়াইপ করুন",
+					listen: "শুনুন",
+					stop: "থামান",
+					settings: "সেটিংস",
+					font: "লেখার ফন্ট",
+					voice: "কণ্ঠ নির্বাচন",
+					speed: "গতি",
+					pitch: "স্বরের উচ্চতা",
+					volume: "শব্দের মাত্রা",
+					language: "ইন্টারফেসের ভাষা",
+					speechLanguage: "পাঠের ভাষা",
+					dataSaver: "ডেটা সাশ্রয় (ছবি ছাড়া)",
+					unread: "শুধু অপঠিত",
+					list: "তালিকা দৃশ্য",
+					done: "সম্পন্ন",
+					copy: "লেখা কপি",
+					share: "শেয়ার",
+					original: "মূল সংবাদ",
+					pdf: "PDF সংরক্ষণ",
+					clear: "পঠিত চিহ্ন মুছুন",
+					whiteBlue: "সাদা ও নীল",
+					autoVoice: "স্বয়ংক্রিয় (সংবাদের ভাষা)",
+					noContent: "কোনো লেখা পাওয়া যায়নি।",
+					readTime: "মিনিটের পাঠ",
+					sepia: "সেপিয়া",
+					dark: "ডার্ক",
+					advanced: "উন্নত সেটিংস",
+					textColor: "লেখার রং",
+					bgColor: "পটভূমির রং",
+					reset: "রং রিসেট করুন",
+				},
+			};
+			const tr = (key) => (i18n[prefs.uiLang] || i18n.en)[key] || i18n.en[key] || key;
+			let all = [],
+				shown = [],
+				read = load("readArticles", []),
+				cat = "all",
+				at = -1,
+				timer;
 
-			// --- Core Application Logic ---
+			const toast = (m) => {
+				$("#toast").textContent = m;
+				$("#toast").hidden = false;
+				clearTimeout(timer);
+				timer = setTimeout(() => ($("#toast").hidden = true), 7000);
+			};
+			const when = (t) => (t ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+			const category = (s) => (s.url?.split("/")[3] || "general").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+			const PH = '<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>';
+			const img = (key) => (!key ? "" : prefs.saver ? PH : `<img src="https://media.prothomalo.com/${esc(key)}" alt="" loading="lazy" onerror="this.remove()">`);
 
-			function displayCurrentDate() {
-				const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-				const today = new Date().toLocaleDateString("en-US", options);
-				document.getElementById("current-date").textContent = today;
+			function translateUI() {
+				const t = tr;
+				$$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+				$("#search").placeholder = t("search");
+				$("#prev").textContent = t("prev");
+				$("#next").textContent = t("next");
+				$("#foot .meta").textContent = t("swipe");
+				$("#uiLang").previousElementSibling.textContent = t("language");
+				$("#fontSelect").previousElementSibling.textContent = t("font");
+				$("#voiceSelect").previousElementSibling.textContent = t("voice");
+				$("#rateRange").parentElement.querySelector("label").firstChild.textContent = t("speed") + " ";
+				$("#pitchRange").parentElement.querySelector("label").firstChild.textContent = t("pitch") + " ";
+				$("#volumeRange").parentElement.querySelector("label").firstChild.textContent = t("volume") + " ";
+				$("#speechLang").previousElementSibling.textContent = t("speechLanguage");
+				$("#listRow .lbl").lastChild.textContent = t("list");
+				const labels = $$("label.row");
+				if (labels[1]) labels[1].querySelector(".lbl").lastChild.textContent = t("dataSaver");
+				if (labels[2]) labels[2].querySelector(".lbl").lastChild.textContent = t("unread");
+				$("#done").lastChild.textContent = t("done");
+				$("#copy").lastChild.textContent = t("copy");
+				$("#share").lastChild.textContent = t("share");
+				$("#source").lastChild.textContent = t("original");
+				$("#pdf").lastChild.textContent = t("pdf");
+				$("#clear").lastChild.textContent = t("clear");
+				$("#listen").title = t("listen");
+			}
+			function apply() {
+				const r = document.documentElement;
+				const desktop = isDesktop();
+				if (desktop) prefs.rows = false;
+				$("#listRow").hidden = desktop;
+				r.dataset.theme = prefs.theme;
+				const rs = $("#reader").style;
+				[["--text", prefs.fg], ["--bg", prefs.bgc], ["--surface", prefs.bgc], ["--muted", prefs.fg && `color-mix(in srgb, ${prefs.fg} 65%, transparent)`]].forEach(([k, v]) => (v ? rs.setProperty(k, v) : rs.removeProperty(k)));
+				const css = getComputedStyle(r);
+				$("#fgColor").value = prefs.fg || css.getPropertyValue("--text").trim();
+				$("#bgColor").value = prefs.bgc || css.getPropertyValue("--bg").trim();
+				document.querySelector('meta[name="theme-color"]')?.setAttribute("content", css.getPropertyValue("--surface").trim());
+				r.style.setProperty("--z", prefs.z);
+				$("#article").style.fontFamily = prefs.font === "system" ? "system-ui,sans-serif" : `"${prefs.font}","Shurjo","Noto Sans Bengali",sans-serif`;
+				$("#uiLang").value = prefs.uiLang || "en";
+				$("#fontSelect").value = prefs.font || "Shurjo";
+				$("#speechLang").value = prefs.speechLang || "auto";
+				$("#rateRange").value = prefs.rate;
+				$("#pitchRange").value = prefs.pitch;
+				$("#volumeRange").value = prefs.volume;
+				$("#rateOut").textContent = Number(prefs.rate).toFixed(1) + "×";
+				$("#pitchOut").textContent = Number(prefs.pitch).toFixed(1);
+				$("#volumeOut").textContent = Number(prefs.volume).toFixed(1);
+				translateUI();
+				r.style.setProperty("--lh", prefs.lh);
+				document.body.classList.toggle("rows", !desktop && prefs.rows);
+				$$("[data-k]").forEach((b) => b.setAttribute("aria-pressed", String(prefs[b.dataset.k]) === b.dataset.v));
+				$$("[data-c]").forEach((c) => (c.checked = prefs[c.dataset.c]));
+				save("reader", prefs);
+			}
+			function render() {
+				const q = $("#search").value.trim().toLowerCase();
+				shown = all.filter((s) => (cat === "all" || category(s) === cat) && s.headline.toLowerCase().includes(q) && !(prefs.unread && read.includes(s.url)));
+				const names = ["all", ...new Set(all.map(category))];
+				$("#cats").innerHTML = names.map((n) => `<button data-cat="${esc(n)}" aria-pressed="${n === cat}">${n === "all" ? esc(tr("all")) : esc(n)}</button>`).join("");
+				$("#list").innerHTML =
+					shown
+						.map(
+							(s, i) =>
+								`<div class="card ${read.includes(s.url) ? "read" : ""}" tabindex="0" data-i="${i}">${img(s["hero-image-s3-key"])}<div class="grow"><h2>${esc(s.headline)}</h2><div class="meta">${esc(
+									category(s)
+								)} · ${when(s["published-at"])}</div></div></div>`
+						)
+						.join("") || (all.length ? `<p>${esc(tr("noResults"))}</p>` : "");
 			}
 
-			async function fetchLatestNews() {
-				const gridContainer = document.getElementById("news-grid-container");
-				const loadingIndicator = gridContainer.querySelector(".loading");
-				const loadingMoreIndicator = document.getElementById("loading-more");
-				const noMoreIndicator = document.getElementById("no-more-articles");
-
-				// More robust API endpoint handling
-				const baseApiUrl = "https://www.prothomalo.com/api/v1/collections/featured"; //"https://www.prothomalo.com/api/v1/collections/latest";
-				const limit = 300;
-				const mySiteUrl = "https://testsite.showrove1.workers.dev";
-				const requestURL = `${mySiteUrl}?url=${encodeURIComponent(`${baseApiUrl}?limit=${limit}`)}`;
-
-				if (loadingIndicator) loadingIndicator.style.display = "block";
-				loadingMoreIndicator.style.display = "none";
-				noMoreIndicator.style.display = "none";
-				gridContainer.innerHTML = '<div class="loading">Loading latest news...</div>'; // Reset grid
-
+			async function fetchNews() {
+				all = load("newsStories", []);
+				render();
+				const start = Date.now();
+				let size = 0;
+				$("#status").innerHTML = "<progress></progress><div></div>";
+				const tick = () => {
+					const s = Math.round((Date.now() - start) / 1000);
+					$("#status div").textContent = `${tr("loading")} ${Math.round(size / 1024)} KB, ${s}s${s > 8 ? ". Slow connection, still working." : ""}`;
+				};
+				tick();
+				const clock = setInterval(tick, 500);
+				const stopper = new AbortController(),
+					limit = setTimeout(() => stopper.abort(), 120000);
 				try {
-					const response = await fetch(requestURL);
-					if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-					const data = await response.json();
-
-					// Filter more carefully for valid story objects and non-video/photo types
-					if (data && data.items && Array.isArray(data.items)) {
-						allArticles = data.items.filter(
-							(item) => item && item.story && typeof item.story === "object" && item.story["story-template"] !== "video" && item.story["story-template"] !== "photo" && item.story.headline // Ensure there's at least a headline
-						);
-
-						if (allArticles.length === 0) {
-							gridContainer.innerHTML = '<div class="error">No suitable articles found in the latest feed.</div>';
-							return;
-						}
-
-						extractCategories();
-						createCategoryFilters();
-						filterArticlesByCategory(currentCategory); // Apply default filter
-						displayedArticleCount = 0;
-						renderNewsCards(true); // Initial render (true = replace content)
-					} else {
-						gridContainer.innerHTML = '<div class="error">No articles found or invalid API response format.</div>';
+					const api = "https://www.prothomalo.com/api/v1/collections/featured?limit=300";
+					const res = await fetch("https://testsite.showrove1.workers.dev?url=" + encodeURIComponent(api), { signal: stopper.signal });
+					if (!res.ok) throw new Error("server error " + res.status);
+					const reader = res.body.getReader(),
+						parts = [];
+					for (;;) {
+						const { done, value } = await reader.read();
+						if (done) break;
+						parts.push(value);
+						size += value.length;
 					}
-				} catch (error) {
-					console.error("Error fetching news:", error);
-					gridContainer.innerHTML = `<div class="error">Failed to load news: ${error.message}. Check console for details.</div>`;
+					const data = JSON.parse(await new Blob(parts).text());
+					const fresh = (data.items || []).map((x) => x.story).filter((s) => s?.headline && !["video", "photo"].includes(s["story-template"]));
+					if (!fresh.length) throw new Error("no articles returned");
+					const open = shown[at];
+					all = fresh;
+					save("newsStories", fresh.slice(0, 40));
+					render();
+					if (open) {
+						const i = shown.findIndex((s) => s.url === open.url);
+						if (i < 0) {
+							shown.unshift(open);
+							at = 0;
+						} else at = i;
+					}
+					$("#status").textContent = "";
+				} catch (e) {
+					$("#status").innerHTML = `Couldn’t get new news (${esc(e.name === "AbortError" ? "timed out" : e.message)}). <button id="retry">Try again</button>`;
+					$("#retry").onclick = fetchNews;
 				} finally {
-					if (loadingIndicator) loadingIndicator.style.display = "none";
+					clearInterval(clock);
+					clearTimeout(limit);
 				}
 			}
 
-			function extractCategories() {
-				// Filter out potentially empty/null categories before creating the set
-				const categorySet = new Set(
-					allArticles.map((a) => getCategoryFromUrl(a.story?.url)).filter((cat) => cat && cat.trim() !== "") // Ensure category is not null, undefined, or empty string
+			function open(i) {
+				const s = shown[i];
+				if (!s) return;
+				stop();
+				at = i;
+				const body = (s.cards || [])
+					.flatMap((c) => c["story-elements"] || [])
+					.map((e) => {
+						if (e.type === "text" && e.subtype !== "also-read") return `<div class="para">${e.text || ""}</div>`;
+						if (e.type === "title") return `<h3 class="para">${e.text || ""}</h3>`;
+						if (e.type === "quote") return `<blockquote class="para">${esc(e.text)}</blockquote>`;
+						if (e.type === "image") return img(e["image-s3-key"]) + `<div class="meta">${esc(e.title || e.caption)}</div>`;
+						return "";
+					})
+					.join("");
+				const mins = Math.max(1, Math.round(body.replace(/<[^>]*>/g, " ").split(/\s+/).length / 180));
+				$("#article").innerHTML = `<h2 class="para">${esc(s.headline)}</h2><div class="meta">${esc(s["author-name"] || "Prothom Alo Desk")} · ${when(s["published-at"])} · ${mins} ${esc(
+					tr("readTime")
+				)}</div>${img(s["hero-image-s3-key"])}<div class="meta">${esc(s["hero-image-caption"])} ${esc(s["hero-image-attribution"])}</div>${
+					body || `<p class="para">${esc(s.summary || tr("noContent"))}</p>`
+				}`;
+				$("#cat").textContent = category(s);
+				$("#source").href = s.url;
+				$("#reader").hidden = false;
+				document.body.style.overflow = "hidden";
+				$("#body").scrollTop = 0;
+				$("#line").style.width = 0;
+				$("#prev").disabled = i <= 0;
+				$("#next").disabled = i >= shown.length - 1;
+				if (!read.includes(s.url)) {
+					read.push(s.url);
+					save("readArticles", read);
+					$(`.card[data-i="${i}"]`)?.classList.add("read");
+				}
+				if (!history.state?.reading) history.pushState({ reading: true }, "");
+			}
+			function hide() {
+				setFull(false);
+				stop();
+				at = -1;
+				$("#reader").hidden = true;
+				document.body.style.overflow = "";
+				render();
+			}
+			const close = () => (history.state?.reading ? history.back() : hide());
+
+			let run = 0,
+				keep;
+			function stop() {
+				run++;
+				window.speechSynthesis?.cancel();
+				$(".speaking")?.classList.remove("speaking");
+				$("#listen").innerHTML = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+				$("#listen").setAttribute("aria-label", "Listen to article");
+				$("#listen").title = tr("listen");
+			}
+			function listen() {
+				if ($("#listen").title === tr("stop")) return stop();
+				if (!window.speechSynthesis) return toast("This browser can’t read aloud. Open the page in Chrome.");
+				stop();
+				const id = run,
+					queue = [];
+				$$("#article .para").forEach((el) =>
+					(el.textContent.match(/[^।?!.]+[।?!.]*/g) || []).forEach((t) => (t.match(/.{1,160}(\s|$)|.{1,160}/gs) || []).forEach((p) => p.trim() && queue.push([el, p])))
 				);
-				categories = Array.from(categorySet).sort();
-			}
-
-			function createCategoryFilters() {
-				const filterContainer = document.getElementById("filter-container");
-				filterContainer.innerHTML = ""; // Clear existing
-
-				const createButton = (text, categoryValue) => {
-					const button = document.createElement("button");
-					button.className = `filter-btn ${currentCategory === categoryValue ? "active" : ""}`;
-					button.textContent = text;
-					button.dataset.category = categoryValue; // Store category value
-					button.onclick = () => filterByCategory(categoryValue);
-					filterContainer.appendChild(button);
+				const voices = speechSynthesis.getVoices();
+				const selectedVoice = voices.find((v) => v.voiceURI === prefs.voiceURI);
+				const requestedLang = prefs.speechLang === "auto" ? (/^[\u0980-\u09FF]/.test($("#article").innerText) ? "bn" : "en") : prefs.speechLang;
+				const voice = selectedVoice || voices.find((v) => v.lang.toLowerCase().startsWith(requestedLang.toLowerCase())) || null;
+				const fail = (why) => {
+					stop();
+					toast(`Can’t read aloud (${why}). Install Bengali in Speech Services by Google, then restart Chrome.`);
 				};
-
-				createButton("All", "all");
-				categories.forEach((cat) => createButton(cat, cat));
-			}
-
-			function setupClearReadButton() {
-				const clearBtn = document.getElementById("clear-read-btn");
-				if (clearBtn) {
-					clearBtn.addEventListener("click", clearReadData);
-				}
-			}
-
-			function clearReadData() {
-				if (confirm("Are you sure you want to clear the read status for all articles?")) {
-					localStorage.removeItem("readArticles");
-					readArticles = [];
-					document.querySelectorAll(".news-card.read").forEach((card) => {
-						card.classList.remove("read");
-					});
-					// Re-apply filter to refresh view potentially (though classes are removed directly)
-					// filterByCategory(currentCategory); // Optionally re-render if needed elsewhere
-					alert("Read status has been cleared.");
-				}
-			}
-
-			function filterByCategory(category) {
-				if (isLoading) return; // Don't filter while loading
-				currentCategory = category;
-				createCategoryFilters(); // Update button styles
-				filterArticlesByCategory(category); // Apply filter logic
-				displayedArticleCount = 0; // Reset display count
-				// Reset scroll position when filter changes
-				window.scrollTo({ top: 0, behavior: "smooth" });
-				renderNewsCards(true); // Re-render grid (true = replace)
-			}
-
-			function filterArticlesByCategory(category) {
-				if (category === "all") {
-					filteredArticles = [...allArticles];
-				} else {
-					filteredArticles = allArticles.filter((article) => getCategoryFromUrl(article.story?.url) === category);
-				}
-				const term = document.getElementById("search").value.trim().toLowerCase();
-if (term) filteredArticles = filteredArticles.filter((a) => a.story.headline.toLowerCase().includes(term));
-currentModalIndex = -1;
-			}
-
-			function createCardHtml(article, index) {
-				let story = article.story || {};
-				let originalLink = story.url || "#"; // Use # as fallback
-				let headline = story.headline || "Untitled Article";
-				let summary = story.summary || story.metadata?.excerpt || "No summary available."; // Fallback for summary
-				let imageUrl = story["hero-image-s3-key"] ? `https://media.prothomalo.com/${story["hero-image-s3-key"]}` : ProthomAloLogoURL;
-				let publishedAt = formatDate(story["published-at"]);
-				let category = getCategoryFromUrl(originalLink);
-				let isRead = readArticles.includes(originalLink);
-
-				return `
-			                  <div class="news-card ${isRead ? "read" : ""}" tabindex="0" role="button" data-index="${index}" data-link="${originalLink}" onclick="openModalFromCard(${index})">
-			                      <img src="${imageUrl}" alt="${escapeHtml(headline)}" class="card-image" loading="lazy" onerror="this.src='${ProthomAloLogoURL}'; this.onerror=null;">
-			                      <div class="card-meta">
-			                         ${category ? `<span class="card-category">${escapeHtml(category)}</span>` : "<span></span>"} <!-- Placeholder span for alignment -->
-			                         <span>${publishedAt}</span>
-			                      </div>
-			                      <div class="card-content">
-			                          <h3 class="card-title">${escapeHtml(headline)}</h3>
-			                          <p class="card-description">${escapeHtml(summary)}</p>
-			                      </div>
-			                  </div>
-			              `;
-			}
-
-			function renderNewsCards(replace = false) {
-				const gridContainer = document.getElementById("news-grid-container");
-				const loadingMoreIndicator = document.getElementById("loading-more");
-				const noMoreIndicator = document.getElementById("no-more-articles");
-
-				const startIndex = replace ? 0 : displayedArticleCount;
-				const endIndex = startIndex + (replace ? initialLoadCount : loadMoreCount);
-				const articlesToRender = filteredArticles.slice(startIndex, endIndex);
-
-				if (replace) {
-					gridContainer.innerHTML = ""; // Clear previous content
-					displayedArticleCount = 0; // Reset count
-					if (filteredArticles.length === 0) {
-						gridContainer.innerHTML = `<div class="error">No articles found ${currentCategory !== "all" ? "in category: " + escapeHtml(currentCategory) : ""}</div>`;
-						noMoreIndicator.style.display = "none";
-						loadingMoreIndicator.style.display = "none";
-						return; // Stop if no articles for this filter
-					}
-				}
-
-				if (articlesToRender.length === 0 && !replace) {
-					// No more articles to load when scrolling
-					loadingMoreIndicator.style.display = "none";
-					noMoreIndicator.style.display = displayedArticleCount > 0 ? "block" : "none"; // Show only if some were already loaded
-					return;
-				}
-
-				const cardsHtml = articlesToRender.map((article, localIndex) => createCardHtml(article, startIndex + localIndex)).join("");
-
-				gridContainer.insertAdjacentHTML("beforeend", cardsHtml);
-				displayedArticleCount += articlesToRender.length;
-
-				// Update loading/no-more indicators
-				loadingMoreIndicator.style.display = "none";
-				if (displayedArticleCount >= filteredArticles.length) {
-					noMoreIndicator.style.display = "block";
-				} else {
-					noMoreIndicator.style.display = "none";
-				}
-			}
-
-			function checkScroll() {
-				// Check if already loading, or if all articles are displayed, or if modal is open
-				if (isLoading || displayedArticleCount >= filteredArticles.length || document.getElementById("article-modal").style.display === "block") {
-					return;
-				}
-
-				const feed = document.getElementById("news-feed-container");
-if (feed.getBoundingClientRect().bottom <= window.innerHeight + 300) {
-					loadMoreArticles();
-				}
-			}
-
-			function loadMoreArticles() {
-				if (isLoading || displayedArticleCount >= filteredArticles.length) return;
-
-				isLoading = true;
-				document.getElementById("loading-more").style.display = "block";
-				document.getElementById("no-more-articles").style.display = "none";
-
-				// Simulate slight delay for visual feedback
-				setTimeout(() => {
-					renderNewsCards(false); // Append more cards
-					isLoading = false;
-					// Loading indicator hidden within renderNewsCards
-				}, 300);
-			}
-
-			// --- Modal Logic ---
-
-			// NEW: Helper to get structured data for modal
-			function getArticleDataByIndex(index) {
-				if (index < 0 || index >= filteredArticles.length) return null;
-
-				const article = filteredArticles[index];
-				if (!article || !article.story) return null; // Add extra safety check
-
-				const story = article.story;
-				const item = article.item || {}; // Include item if needed
-
-				const originalLink = story.url || "#";
-				const category = getCategoryFromUrl(originalLink);
-
-				return {
-					index: index,
-					story: story, // Keep full story object if needed elsewhere
-					originalLink: originalLink,
-					headline: story.headline || item.headline || "Untitled Article",
-					summary: story.summary || story.metadata?.excerpt || "", // Get summary or excerpt
-					imageUrl: story["hero-image-s3-key"] ? `https://media.prothomalo.com/${story["hero-image-s3-key"]}` : ProthomAloLogoURL,
-					cardsJson: story.cards ? JSON.stringify(story.cards) : "[]", // Keep JSON for parsing
-					publishedAt: formatDate(story["published-at"]),
-					author: story["author-name"] || "Prothom Alo Desk", // Default author
-					category: category,
-					coverImgDescription: story["hero-image-caption"] || "",
-					coverImgAttribution: story["hero-image-attribution"] || "", // Get attribution
-				};
-			}
-
-			// NEW: Helper to build modal body HTML
-			function buildModalBodyHtml(articleData) {
-				if (!articleData) return "<p class='error'>Could not load article data.</p>";
-
-				let contentHtml = "";
-
-				document.getElementById("source-link").href = articleData.originalLink;
-//set category in header too
-				document.getElementById("news-category").textContent = articleData.category;
-
-				try {
-					// Basic structure with meta, image, caption, summary
-					contentHtml = `<div class="story-side">
-<h2 class="modal-title" id="modal-title">${escapeHtml(articleData.headline)}</h2>
-<div class="article-meta">
-<span>By: ${escapeHtml(articleData.author)}</span>
-			                         <span>${articleData.publishedAt}</span>
-			                     </div>
-			                     <img src="${articleData.imageUrl}" alt="${escapeHtml(articleData.headline)}" class="modal-image" onerror="this.src='${ProthomAloLogoURL}'; this.onerror=null;">
-			                     ${
-															articleData.coverImgDescription || articleData.coverImgAttribution
-																? `<p class="modal-image-caption">${escapeHtml(articleData.coverImgDescription)} ${
-																		articleData.coverImgAttribution ? ` [${escapeHtml(articleData.coverImgAttribution)}]` : ""
-																  }</p>`
-																: ""
-														}
-			                     </div><div class="story-text">
-${articleData.summary ? `<p class="modal-text lead">${escapeHtml(articleData.summary)}</p>` : ""}
-			                 `;
-
-					// Process cards for detailed content
-					if (articleData.cardsJson && articleData.cardsJson !== "[]") {
-						const cards = JSON.parse(articleData.cardsJson);
-						if (Array.isArray(cards)) {
-							cards.forEach((card) => {
-								if (card && card["story-elements"] && Array.isArray(card["story-elements"])) {
-									card["story-elements"].forEach((element) => {
-										if (!element || !element.type) return; // Skip invalid elements
-
-										switch (element.type) {
-											case "text":
-												if (element.subtype !== "also-read" && element.text) {
-													// Render text, allowing basic safe HTML (like <strong>, <em>, <a> - DANGER: Assess security implications)
-													// For safer approach, always escape or use a sanitizer library
-													// contentHtml += `<div class="modal-text">${escapeHtml(element.text)}</div>`; // Safest
-													contentHtml += `<div class="modal-text">${element.text}</div>`; // Allows HTML from source (use with caution)
-												}
-												break;
-											case "title":
-if (element.text) contentHtml += `<h3 class="modal-subhead">${element.text}</h3>`;
-break;
-case "image":
-												if (element["image-s3-key"]) {
-													const imgUrl = `https://media.prothomalo.com/${element["image-s3-key"]}`;
-													const imgTitle = element.title || "";
-													const imgCaption = element.caption || "";
-													const imgAttr = element.attribution || "";
-													contentHtml += `
-                                                        <hr>
-                                                        <img src="${imgUrl}" alt="${escapeHtml(imgTitle || "Article image")}" class="modal-image" loading="lazy" onerror="this.style.display='none';">
-                                                        ${imgCaption || imgAttr ? `<p class="modal-image-caption">${escapeHtml(imgCaption)} ${imgAttr ? ` [${escapeHtml(imgAttr)}]` : ""}</p>` : ""}
-                                                        `;
-												}
-												break;
-											case "quote":
-												if (element.text) {
-													contentHtml += `
-                                                        <blockquote>${escapeHtml(element.text)}</blockquote>
-                                                        ${element.attribution ? `<span>- ${escapeHtml(element.attribution)}</span>` : ""}
-                                                    `;
-												}
-												break;
-											// Add other element types as needed (e.g., list, embed)
-											default:
-												// console.log("Unhandled story element type:", element.type);
-												break;
-										}
-									});
-								}
-							});
-						}
-					} else if (!articleData.summary) {
-						// If no cards and no summary, show a message
-						contentHtml += "<p class='modal-text'><i>No detailed content available for this article.</i></p>";
-					}
-
-					contentHtml += `</div>`;
-				} catch (e) {
-					console.error("Error building modal content:", e, "Data:", articleData);
-					contentHtml = `<p class='error'>Error loading article content. Details: ${escapeHtml(e.message)}</p>`;
-				}
-				return contentHtml;
-			}
-
-			function openModalFromCard(index) {
-				if (isAnimating) return; // Prevent opening while animating
-
-				const articleData = getArticleDataByIndex(index);
-				if (!articleData) {
-					console.warn("Could not get article data for index:", index);
-					alert("Error: Could not load article details.");
-					return;
-				}
-				currentModalIndex = index;
-				openModal(articleData); // Pass the structured data
-			}
-
-			function openModal(articleData) {
-				if (!articleData) return;
-
-				// Mark as read
-				if (!readArticles.includes(articleData.originalLink)) {
-					readArticles.push(articleData.originalLink);
-					localStorage.setItem("readArticles", JSON.stringify(readArticles));
-					// Update card class in background
-					const cardElement = document.querySelector(`.news-card[data-index="${articleData.index}"]`);
-					if (cardElement) {
-						cardElement.classList.add("read");
-					}
-				}
-
-				const modal = document.getElementById("article-modal");
-				const modalTitle = document.getElementById("modal-title");
-				const modalScrollContent = document.getElementById("modal-scroll-content");
-
-				// Stop any ongoing TTS
-				if (window.speechSynthesis && window.speechSynthesis.speaking) {
-					window.speechSynthesis.cancel();
-					setupTTS(); // Reset TTS button states
-				}
-
-				
-				modalScrollContent.innerHTML = buildModalBodyHtml(articleData); // Build and set content
-
-				// *** Reset animation classes and set initial state for opening ***
-				modalScrollContent.className = "slide-in"; // Set directly to visible state
-
-				modal.style.display = "block";
-if (!history.state?.modal) history.pushState({ modal: true }, "");
-				document.body.style.overflow = "hidden"; // Prevent background scroll
-				modal.scrollTop = 0; // Scroll modal container to top
-
-				// --- Page Navigation Button Logic ---
-				pagePrevBtn = document.getElementById("page-prev-article");
-				pageNextBtn = document.getElementById("page-next-article");
-
-				if (pagePrevBtn && pageNextBtn) {
-					// Remove previous listeners before adding new ones to prevent duplicates
-					pagePrevBtn.removeEventListener("click", showPreviousArticle);
-					pageNextBtn.removeEventListener("click", showNextArticle);
-
-					// Add listeners
-					pagePrevBtn.addEventListener("click", showPreviousArticle);
-					pageNextBtn.addEventListener("click", showNextArticle);
-
-					// Set initial state and visibility
-					updateNavigationButtons(); // Use the central function
-					
-					
-				}
-				// --- End Page Navigation Button Logic ---
-
-				setupSwipeGestures(); // Setup swipe for the newly opened modal
-				setupTTS(); // Setup TTS for the new content
-			}
-
-			// --- Function to update the global voice list ---
-			function updateVoiceList() {
-				if (!("speechSynthesis" in window)) return; // Guard clause
-				try {
-					availableVoices = window.speechSynthesis.getVoices();
-					if (availableVoices.length > 0) {
-						console.log("SpeechSynthesis voices updated. Count:", availableVoices.length);
-					} else {
-						// console.log("Voice list updated, but is empty. Waiting for 'onvoiceschanged'...");
-					}
-				} catch (e) {
-					console.error("Error getting voices:", e);
-					availableVoices = []; // Reset on error
-				}
-			}
-
-			// --- Initialize TTS Voice Loading ---
-			function initializeTTS() {
-				if (!("speechSynthesis" in window)) {
-					console.warn("Speech Synthesis not supported by this browser.");
-					// Optionally disable TTS buttons visually if not supported
-					const playBtn = document.getElementById("tts-play");
-					const stopBtn = document.getElementById("tts-stop");
-					if (playBtn) playBtn.disabled = true;
-					if (stopBtn) stopBtn.disabled = true; // Although hidden initially
-					return;
-				}
-
-				if (ttsInitializationAttempted) return; // Only run once
-				ttsInitializationAttempted = true;
-
-				// Listen for the voiceschanged event to update the list when ready
-				// Use try-catch as adding the event listener itself can fail in some environments
-				try {
-					window.speechSynthesis.onvoiceschanged = updateVoiceList;
-				} catch (e) {
-					console.error("Could not set onvoiceschanged listener:", e);
-				}
-
-				// Attempt to get voices immediately.
-				updateVoiceList(); // Call it once straight away
-
-				// Sometimes a short delay and another call helps on stubborn platforms
-				setTimeout(() => {
-					updateVoiceList();
-					// console.log("Retrying voice list fetch after short delay.");
-				}, 500); // 500ms delay, adjust if needed
-			}
-
-			// --- NEW: Function to update navigation button states ---
-			function updateNavigationButtons() {
-				document.getElementById("modal-counter").textContent = currentModalIndex >= 0 ? `${currentModalIndex + 1} / ${filteredArticles.length}` : "";
-document.getElementById("modal-body").scrollTop = 0;
-if (pagePrevBtn && pageNextBtn) {
-// Disable based on index boundaries OR if an animation is in progress
-					pagePrevBtn.disabled = isAnimating || currentModalIndex <= 0;
-					pageNextBtn.disabled = isAnimating || currentModalIndex >= filteredArticles.length - 1;
-				}
-			}
-
-			// --- REVISED Central function for modal navigation animation (Targeting .modal-content) ---
-			function navigateModal(direction) {
-const newIndex = currentModalIndex + direction;
-const data = getArticleDataByIndex(newIndex);
-if (!data) return;
-if (window.speechSynthesis) window.speechSynthesis.cancel();
-currentModalIndex = newIndex;
-const content = document.getElementById("modal-scroll-content");
-content.innerHTML = buildModalBodyHtml(data);
-if (!readArticles.includes(data.originalLink)) {
-readArticles.push(data.originalLink);
-localStorage.setItem("readArticles", JSON.stringify(readArticles));
-document.querySelector(`.news-card[data-index="${newIndex}"]`)?.classList.add("read");
-}
-updateNavigationButtons();
-setupTTS();
-if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-content.animate([{ transform: `translateX(${direction * 32}px)` }, { transform: "none" }], { duration: 160, easing: "ease-out" });
-}
-}
-
-function showNextArticle() {
-				if (!pageNextBtn || pageNextBtn.disabled) return; // Extra check
-				navigateModal(1); // 1 for next
-			}
-
-			function showPreviousArticle() {
-				if (!pagePrevBtn || pagePrevBtn.disabled) return; // Extra check
-				navigateModal(-1); // -1 for previous
-			}
-
-			function setupSwipeGestures() {
-				const modalBody = document.getElementById("modal-body"); // Target the container that clips
-				if (!modalBody || modalBody.dataset.swipe) return;
-modalBody.dataset.swipe = "1";
-
-				let touchstartX = 0;
-				let touchendX = 0;
-				let touchstartY = 0;
-				let touchendY = 0;
-
-				// --- Remove potential old listeners first ---
-				const removeListeners = () => {
-					modalBody.removeEventListener("touchstart", handleTouchStart);
-					modalBody.removeEventListener("touchend", handleTouchEnd);
-				};
-
-				const handleTouchStart = (event) => {
-					if (isAnimating) return; // Ignore swipes during animation
-					// Only track single touch
-					if (event.touches.length === 1) {
-						touchstartX = event.touches[0].screenX;
-						touchstartY = event.touches[0].screenY;
-					}
-				};
-
-				const handleTouchEnd = (event) => {
-					// Ignore if still touching or animating, or if touch start points are zero (no valid start)
-					if (isAnimating || event.touches.length > 0 || touchstartX === 0) return;
-
-					touchendX = event.changedTouches[0].screenX;
-					touchendY = event.changedTouches[0].screenY;
-					handleSwipe();
-				};
-
-				function handleSwipe() {
-					const swipeThreshold = 50; // Min horizontal distance
-					const verticalThreshold = 75; // Max vertical distance allowed to qualify as horizontal swipe
-
-					const dx = touchendX - touchstartX;
-					const dy = touchendY - touchstartY;
-
-					// Check if horizontal swipe is dominant and meets threshold
-					if (Math.abs(dx) > swipeThreshold && Math.abs(dy) < verticalThreshold) {
-						if (dx < 0) {
-							// Swipe Left -> Next Article
-							console.log("Swipe Left Detected");
-							showNextArticle();
-						} else {
-							// Swipe Right -> Previous Article
-							console.log("Swipe Right Detected");
-							showPreviousArticle();
-						}
-					} else {
-						// console.log(`Swipe ignored: dx=${dx}, dy=${dy}`);
-					}
-
-					// Reset coordinates after handling or ignoring swipe
-					touchstartX = 0;
-					touchstartY = 0;
-					touchendX = 0;
-					touchendY = 0;
-				}
-
-				// Remove old listeners before adding new ones
-				removeListeners();
-
-				// Add new listeners with passive option for performance
-				modalBody.addEventListener("touchstart", handleTouchStart, { passive: true });
-				modalBody.addEventListener("touchend", handleTouchEnd, { passive: true });
-			}
-
-			function closeModal() {
-				const modal = document.getElementById("article-modal");
-				if (modal) modal.style.display = "none";
-				document.body.style.overflow = "auto"; // Restore background scroll
-
-				// Stop TTS
-				if (window.speechSynthesis) {
-					window.speechSynthesis.cancel();
-				}
-
-				// Hide and cleanup page navigation buttons
-				if (pagePrevBtn) {
-					
-					pagePrevBtn.removeEventListener("click", showPreviousArticle); // Cleanup listener
-				}
-				if (pageNextBtn) {
-					
-					pageNextBtn.removeEventListener("click", showNextArticle); // Cleanup listener
-				}
-				pagePrevBtn = null; // Clear references
-				pageNextBtn = null;
-
-				currentModalIndex = -1;
-if (history.state?.modal) history.back();
-				isAnimating = false; // Reset animation flag just in case
-
-				// Optional: Clean up swipe listeners if modal is closed permanently?
-				// const modalBody = document.getElementById("modal-body");
-				// if (modalBody) { /* remove swipe listeners here */ }
-			}
-
-			function setupTTS() {
-				const ttsPlay = document.getElementById("tts-play");
-				const ttsStop = document.getElementById("tts-stop");
-				const ttsStatus = document.getElementById("tts-status");
-				const modalContent = document.getElementById("modal-scroll-content");
-
-				if (!ttsPlay || !ttsStop || !ttsStatus || !modalContent) {
-					// console.warn("TTS elements not found"); // Reduce console noise
-					return;
-				}
-
-				// Ensure TTS is initialized (safe to call multiple times due to flag)
-				initializeTTS();
-
-				// Reset state
-				ttsPlay.style.display = "inline-block";
-				ttsStop.style.display = "none";
-				ttsStatus.textContent = "";
-				ttsPlay.onclick = null; // Clear previous handlers
-				ttsStop.onclick = null; // Clear previous handlers
-				ttsPlay.disabled = !("speechSynthesis" in window); // Disable if TTS not supported at all
-
-				// --- Modified checkBanglaTTS - Checks the global list ---
-				const checkBanglaTTS = () => {
-					// Force an update check right before using
-					if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
-						updateVoiceList();
-					}
-
-					if (!availableVoices || availableVoices.length === 0) {
-						// console.log("Checking for Bangla voice. Available voices: 0");
-						ttsStatus.textContent = "Voices loading...";
-						// Attempt to trigger load again if list is empty
-						if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
-							// window.speechSynthesis.getVoices(); // Might help trigger 'onvoiceschanged'
-						}
-						return null;
-					}
-
-					// console.log(`Checking for Bangla voice. Available voices: ${availableVoices.length}`);
-					const banglaVoices = availableVoices.filter((voice) => voice.lang.startsWith("bn")); // Check 'bn' or 'bn-BD' etc.
-
-					if (banglaVoices.length > 0) {
-						// console.log("Bangla TTS voice found:", banglaVoices[0].name);
-						return banglaVoices; // Return the array of found voices
-					} else {
-						console.warn("TTS Warning: No Bangla voice found in the current list.");
-						ttsStatus.textContent = "Bangla voice not found.";
-						return null; // Indicate failure
-					}
-				};
-
-				// --- Modified playHandler - Uses the modified check ---
-				const playHandler = () => {
-					if (isAnimating) return; // Should not happen if buttons are disabled, but safety first
-
-					if (!window.speechSynthesis) {
-						ttsStatus.textContent = "TTS not supported";
-						return;
-					}
-
-					// If already speaking, maybe act as pause/resume? (Current: Stops)
-					if (window.speechSynthesis.speaking) {
-						window.speechSynthesis.cancel(); // Stop current speech first
-						// We reset buttons in the onend handler, so no need here
-						return; // Or potentially proceed to speak the new text?
-					}
-					if (window.speechSynthesis.pending) {
-						console.log("TTS: Speech request pending, cancelling previous.");
-						window.speechSynthesis.cancel(); // Cancel pending requests
-					}
-
-					// *** Key Change: Check for voices *using the updated function* ***
-					const banglaVoices = checkBanglaTTS();
-					if (!banglaVoices || banglaVoices.length === 0) {
-						// checkBanglaTTS now updates the status message itself
-						console.log("Play cancelled: No suitable Bangla voice found or voices not loaded yet.");
-						return; // Stop if no Bangla TTS is available
-					}
-
-					// Extract text to speak (robustly handle missing elements)
-					const title = document.getElementById("modal-title")?.textContent || "";
-					let textToSpeak = title ? title.trim() + ". " : ""; // Start with title if available
-					const bodyElements = modalContent.querySelectorAll(".modal-text, .modal-subhead, .modal-image-caption, blockquote");
-					if (bodyElements) {
-						bodyElements.forEach((el) => {
-							const text = el.textContent?.trim();
-							if (text) {
-								// Add sentence-ending punctuation if missing, for better flow
-								textToSpeak += text + (/[.!?]$/.test(text) ? " " : ". ");
-							}
-						});
-					}
-
-					if (!textToSpeak.trim() || textToSpeak.length < (title?.length || 0) + 3) {
-						// Check if meaningful text exists
-						ttsStatus.textContent = "No text content found";
-						console.log("TTS: No text content found to speak.");
-						return;
-					}
-
-					// console.log("TTS: Preparing utterance...");
-					ttsUtterance = new SpeechSynthesisUtterance(textToSpeak);
-					ttsUtterance.lang = "bn-BD"; // Explicitly set Bangla (Bangladesh)
-					ttsUtterance.voice = banglaVoices[0]; // Use the first available Bangla voice
-					ttsUtterance.rate = 1.0; // Adjust rate as needed
-					ttsUtterance.pitch = 1.0; // Adjust pitch as needed
-
-					ttsUtterance.onstart = () => {
-						// console.log("TTS: Playback started.");
-						ttsPlay.style.display = "none";
-						ttsStop.style.display = "inline-block";
-						ttsStatus.textContent = "Reading...";
+				const say = (n) => {
+					if (id !== run) return;
+					if (n >= queue.length) return stop();
+					const [el, text] = queue[n],
+						u = (keep = new SpeechSynthesisUtterance(text));
+					u.lang = (prefs.speechLang !== "auto" ? prefs.speechLang : voice?.lang || requestedLang).replace("_", "-");
+					if (voice) u.voice = voice;
+					u.rate = Number(prefs.rate);
+					u.pitch = Number(prefs.pitch);
+					u.volume = Number(prefs.volume);
+					const wait = setTimeout(() => id === run && fail("voice engine did not respond"), 8000);
+					u.onstart = () => {
+						clearTimeout(wait);
+						$(".speaking")?.classList.remove("speaking");
+						el.classList.add("speaking");
+						el.scrollIntoView({ block: "nearest" });
 					};
-
-					ttsUtterance.onend = () => {
-						// console.log("TTS: Playback finished or cancelled.");
-						ttsPlay.style.display = "inline-block";
-						ttsStop.style.display = "none";
-						ttsStatus.textContent = ""; // Clear status on natural end
-						ttsUtterance = null;
+					u.onend = () => {
+						clearTimeout(wait);
+						say(n + 1);
 					};
-
-					ttsUtterance.onerror = (event) => {
-						console.error("TTS Error:", event.error, event);
-						let errorMsg = "TTS Error";
-						if (event.error) {
-							errorMsg += `: ${event.error}`;
-							if (event.error === "network") errorMsg += ". Check connection.";
-							else if (event.error === "synthesis-failed") errorMsg += ". Could not synthesize.";
-							else if (event.error === "audio-busy") errorMsg += ". Try again shortly.";
-							else if (event.error === "language-unavailable" || event.error === "voice-unavailable") errorMsg = "Bangla voice error.";
-						}
-						ttsStatus.textContent = errorMsg;
-						ttsPlay.style.display = "inline-block"; // Ensure play is visible after error
-						ttsStop.style.display = "none";
-						ttsUtterance = null;
+					u.onerror = (e) => {
+						clearTimeout(wait);
+						if (id === run) fail(e.error);
 					};
-
-					// Ensure the voice object is valid before speaking
-					if (!ttsUtterance.voice) {
-						console.error("TTS Error: Selected voice object is invalid/null before speaking.");
-						ttsStatus.textContent = "Voice setup error.";
-						// Attempt to find voice again maybe?
-						const refreshedVoices = checkBanglaTTS();
-						if (refreshedVoices && refreshedVoices.length > 0) {
-							ttsUtterance.voice = refreshedVoices[0];
-							console.log("TTS: Re-assigned voice successfully.");
-						} else {
-							return; // Still no voice, cannot proceed
-						}
-					}
-
-					// console.log(`TTS: Attempting to speak with voice: ${ttsUtterance.voice.name} (${ttsUtterance.voice.lang})`);
-					// Use a small timeout before speak, sometimes helps Android webview / race conditions
-					setTimeout(() => {
-						try {
-							window.speechSynthesis.speak(ttsUtterance);
-						} catch (e) {
-							console.error("Error calling speechSynthesis.speak:", e);
-							ttsStatus.textContent = "Error starting TTS.";
-							ttsPlay.style.display = "inline-block"; // Reset buttons on immediate error
-							ttsStop.style.display = "none";
-							ttsUtterance = null;
-						}
-					}, 50); // Small delay
+					speechSynthesis.speak(u);
 				};
-
-				const stopHandler = () => {
-					if (window.speechSynthesis) {
-						// console.log("TTS: Stop requested by user.");
-						window.speechSynthesis.cancel(); // This should trigger onend event
-					}
-					// Force reset button states immediately for responsiveness
-					ttsPlay.style.display = "inline-block";
-					ttsStop.style.display = "none";
-					ttsStatus.textContent = "Stopped";
-					ttsUtterance = null;
-				};
-
-				// Attach handlers
-				ttsPlay.onclick = playHandler;
-				ttsStop.onclick = stopHandler;
+				$("#listen").innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+				$("#listen").setAttribute("aria-label", "Stop listening");
+				$("#listen").title = tr("stop");
+				say(0);
 			}
 
-			// --- Global Event Listeners ---
-			window.onclick = function (event) {
-				// Close modal on overlay click
-				const modal = document.getElementById("article-modal");
-				if (event.target === modal) {
-					closeModal();
+			function refreshVoices() {
+				if (!("speechSynthesis" in window)) return;
+				const sel = $("#voiceSelect"),
+					current = prefs.voiceURI;
+				const voices = speechSynthesis.getVoices();
+				sel.innerHTML =
+					'<option value="">System default</option>' + voices.map((v) => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})${v.default ? " · default" : ""}</option>`).join("");
+				sel.value = current;
+			}
+			window.speechSynthesis?.addEventListener?.("voiceschanged", refreshVoices);
+			refreshVoices();
+			$$(".opts").forEach(
+				(b) =>
+					(b.onclick = () => {
+						apply();
+						refreshVoices();
+						$("#artActs").hidden = $("#reader").hidden;
+						$("#sheet").showModal();
+					})
+			);
+			$("#uiLang").onchange = (e) => {
+				prefs.uiLang = e.target.value;
+				apply();
+			};
+			$("#fontSelect").onchange = (e) => {
+				prefs.font = e.target.value;
+				apply();
+			};
+			$("#voiceSelect").onchange = (e) => {
+				prefs.voiceURI = e.target.value;
+				save("reader", prefs);
+			};
+			$("#speechLang").onchange = (e) => {
+				prefs.speechLang = e.target.value;
+				save("reader", prefs);
+				refreshVoices();
+			};
+			["rate", "pitch", "volume"].forEach(
+				(k) =>
+					($("#" + k + "Range").oninput = (e) => {
+						prefs[k] = Number(e.target.value);
+						apply();
+					})
+			);
+			$("#sheet").onclick = (e) => {
+				const d = e.target.dataset;
+				if (d.size) prefs.z = Math.min(2, Math.max(0.8, +(prefs.z + +d.size).toFixed(1)));
+				if (d.k === "theme") {
+					prefs.theme = d.v;
+					prefs.fg = prefs.bgc = "";
+				} else if (d.k) prefs[d.k] = +d.v;
+				if (e.target === $("#sheet")) $("#sheet").close();
+				if (d.size || d.k) apply();
+			};
+			$$("[data-c]").forEach(
+				(c) =>
+					(c.onchange = () => {
+						prefs[c.dataset.c] = c.checked;
+						apply();
+						if (at < 0) render();
+						else if (c.dataset.c === "saver") open(at);
+					})
+			);
+			$("#done").onclick = () => $("#sheet").close();
+			$("#clear").onclick = () => {
+				read = [];
+				save("readArticles", read);
+				$$(".card.read").forEach((c) => c.classList.remove("read"));
+				toast("Read marks cleared");
+			};
+			$("#copy").onclick = async () => {
+				$("#sheet").close();
+				try {
+					await navigator.clipboard.writeText(
+						$$("#article .para")
+							.map((e) => e.textContent.trim())
+							.join("\n\n") +
+							"\n\n" +
+							$("#source").href
+					);
+					toast("Article copied");
+				} catch {
+					toast("Couldn’t copy");
 				}
 			};
-
-			document.addEventListener("keydown", function (event) {
-				// Keyboard navigation only when modal is open
-				const modal = document.getElementById("article-modal");
-				if (modal && modal.style.display === "block") {
-					if (event.key === "ArrowLeft" && !isAnimating) {
-						event.preventDefault(); // Prevent browser back navigation/scroll
-						showPreviousArticle();
-					} else if (event.key === "ArrowRight" && !isAnimating) {
-						event.preventDefault(); // Prevent default scroll/action
-						showNextArticle();
-					} else if (event.key === "Escape") {
-						event.preventDefault(); // Prevent potential default escape actions
-						closeModal();
+			$("#share").onclick = async () => {
+				$("#sheet").close();
+				const url = $("#source").href;
+				try {
+					if (navigator.share) await navigator.share({ url });
+					else {
+						await navigator.clipboard.writeText(url);
+						toast("Link copied");
 					}
+				} catch {}
+			};
+			$("#pdf").onclick = () => {
+				$("#sheet").close();
+				setTimeout(() => print(), 100);
+			};
+			$("#find").onclick = () => {
+				const w = $("#searchWrap"),
+					s = $("#search");
+				w.hidden = !w.hidden;
+				$("#find").setAttribute("aria-expanded", String(!w.hidden));
+				if (w.hidden) {
+					s.value = "";
+					render();
+				} else s.focus();
+			};
+			$("#search").oninput = render;
+			$("#cats").onclick = (e) => {
+				if (e.target.dataset.cat) {
+					cat = e.target.dataset.cat;
+					render();
+					scrollTo(0, 0);
 				}
-			});
-
-			function copyNewsText() {
-				const button = document.getElementById("copyNewsText");
-				if (!button || button.disabled) return; // Check if button exists/is enabled
-
-				// Extract text more selectively and cleanly
-				const title = document.getElementById("modal-title")?.textContent?.trim() || "";
-				const modalContent = document.getElementById("modal-scroll-content");
-				let contentToCopy = title ? title + "\n\n" : ""; // Start with title and space
-
-				if (modalContent) {
-					// Query for relevant text elements inside the content area
-					const elements = modalContent.querySelectorAll(".modal-text, .modal-subhead, .modal-image-caption, blockquote");
-					elements.forEach((el) => {
-						const text = el.textContent?.trim();
-						if (text) {
-							contentToCopy += text + "\n\n"; // Add double newline for paragraph separation
-						}
-					});
-				}
-
-				// Add source link at the end
-				const articleData = getArticleDataByIndex(currentModalIndex);
-				if (articleData && articleData.originalLink && articleData.originalLink !== "#") {
-					contentToCopy += `Source: ${articleData.originalLink}`;
-				}
-
-				// Use Clipboard API
-				if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-					navigator.clipboard
-						.writeText(contentToCopy.trim()) // Trim trailing newlines
-						.then(() => {
-							const originalText = button.textContent;
-							button.textContent = "Copied!";
-							button.disabled = true;
-							setTimeout(() => {
-								button.textContent = originalText;
-								button.disabled = false;
-							}, 2000); // Revert after 2 seconds
-						})
-						.catch((err) => {
-							console.error("Failed to copy text using Clipboard API: ", err);
-							alert("Failed to copy text. Your browser might not support this feature or permissions denied.");
-						});
-				} else {
-					// Fallback for older browsers (less reliable)
-					try {
-						const textArea = document.createElement("textarea");
-						textArea.value = contentToCopy.trim();
-						textArea.style.position = "fixed"; // Prevent scrolling
-						textArea.style.opacity = "0";
-						document.body.appendChild(textArea);
-						textArea.focus();
-						textArea.select();
-						document.execCommand("copy");
-						document.body.removeChild(textArea);
-
-						const originalText = button.textContent;
-						button.textContent = "Copied!";
-						button.disabled = true;
-						setTimeout(() => {
-							button.textContent = originalText;
-							button.disabled = false;
-						}, 2000);
-					} catch (err) {
-						console.error("Fallback Copy Error:", err);
-						alert("Failed to copy text using fallback method.");
-					}
-				}
+			};
+			$("#list").onclick = (e) => {
+				const c = e.target.closest(".card");
+				if (c) open(+c.dataset.i);
+			};
+			$("#list").onkeydown = (e) => {
+				if (e.key === "Enter") open(+e.target.dataset.i);
+			};
+			$("#prev").onclick = () => go(-1);
+			$("#next").onclick = () => go(1);
+			$("#listen").onclick = listen;
+			// Full screen: the CSS class also covers browsers without the Fullscreen API
+			const isFull = () => $("#reader").classList.contains("full");
+			function setFull(on) {
+				if (on === isFull()) return;
+				const rd = $("#reader");
+				rd.classList.toggle("full", on);
+				(on ? $("#fab") : $(".reader-tools")).prepend($("#listen"));
+				(on ? rd : document.body).append($("#toast"));
+				if (on) rd.requestFullscreen?.()?.catch(() => {});
+				else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 			}
-
-			window.addEventListener("scroll", checkScroll, { passive: true }); // Use passive listener for scroll
-
-			window.addEventListener("popstate", () => {
-if (document.getElementById("article-modal").style.display === "block") closeModal();
-});
-document.getElementById("search").addEventListener("input", () => {
-filterArticlesByCategory(currentCategory);
-renderNewsCards(true);
-});
-document.getElementById("news-grid-container").addEventListener("keydown", (e) => {
-if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("news-card")) {
-e.preventDefault();
-openModalFromCard(Number(e.target.dataset.index));
-}
-});
-
-let pageTitle = document.title;
-window.addEventListener("beforeprint", () => {
-if (document.getElementById("article-modal").style.display !== "block") return;
-pageTitle = document.title;
-document.title = document.getElementById("modal-title")?.textContent || pageTitle;
-document.body.classList.add("printing");
-});
-window.addEventListener("afterprint", () => {
-document.body.classList.remove("printing");
-document.title = pageTitle;
-});
-
-// --- Initialization ---
-			document.addEventListener("DOMContentLoaded", () => {
-				displayCurrentDate();
-				fetchLatestNews();
-				setupClearReadButton(); // Setup the clear button listener
-				initializeTTS(); // Initialize TTS loading early
+			$("#fullscreen").onclick = () => setFull(true);
+			$("#exitFull").onclick = () => setFull(false);
+			document.addEventListener("fullscreenchange", () => !document.fullscreenElement && setFull(false));
+			$("#fgColor").oninput = (e) => {
+				prefs.fg = e.target.value;
+				apply();
+			};
+			$("#bgColor").oninput = (e) => {
+				prefs.bgc = e.target.value;
+				apply();
+			};
+			$("#resetColors").onclick = () => {
+				prefs.fg = prefs.bgc = "";
+				apply();
+			};
+			$("#close").onclick = close;
+			addEventListener("resize", apply);
+			addEventListener("popstate", hide);
+			addEventListener("keydown", (e) => {
+				if (at < 0 || $("#sheet").open) return;
+				if (e.key === "Escape") isFull() ? setFull(false) : close();
+				if (e.key === "ArrowLeft") go(-1);
+				if (e.key === "ArrowRight") go(1);
 			});
+			// Swipe: the article follows the finger, but only after a clearly sideways start
+			let busy = false;
+			async function go(d, from = 0) {
+				const n = at + d,
+					el = $("#article");
+				if (busy || at < 0 || !shown[n]) return;
+				busy = true;
+				const w = $("#body").clientWidth,
+					ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
+				const out = el.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-d * w}px)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" });
+				await out.finished;
+				el.style.transform = "";
+				if (at + d === n) {
+					open(n);
+					el.animate([{ transform: `translateX(${d * w * 0.6}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: ms * 1.3, easing: "cubic-bezier(.2,.8,.2,1)" });
+				}
+				out.cancel();
+				busy = false;
+			}
+			let x = 0,
+				y = 0,
+				dx = 0,
+				t0 = 0,
+				axis = "",
+				lastScroll = 0,
+				lastY = 0;
+			const pane = $("#body"),
+				art = $("#article");
+			function settle() {
+				art.classList.remove("dragging");
+				if (!art.style.transform) return;
+				const from = art.style.transform;
+				art.style.transform = "";
+				art.animate([{ transform: from }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+			}
+			pane.addEventListener(
+				"touchstart",
+				(e) => {
+					const p = e.touches[0];
+					x = p.clientX;
+					y = p.clientY;
+					dx = 0;
+					t0 = e.timeStamp;
+					// ignore pinches, the phone's edge-back zone, text selection and taps that stop a scroll
+					axis = busy || e.touches.length > 1 || x < 24 || x > innerWidth - 24 || String(getSelection()) || Date.now() - lastScroll < 120 ? "y" : "";
+					if (e.touches.length > 1) settle();
+				},
+				{ passive: true }
+			);
+			pane.addEventListener(
+				"touchmove",
+				(e) => {
+					if (axis === "y" || e.touches.length > 1) return;
+					const mx = e.touches[0].clientX - x,
+						my = e.touches[0].clientY - y;
+					if (!axis) {
+						if (Math.hypot(mx, my) < 12) return;
+						axis = Math.abs(mx) > Math.abs(my) * 1.8 ? "x" : "y";
+						if (axis === "y") return;
+						art.classList.add("dragging");
+					}
+					e.preventDefault();
+					dx = mx;
+					const end = !shown[at + (dx < 0 ? 1 : -1)];
+					art.style.transform = `translateX(${end ? dx * 0.2 : dx}px)`;
+				},
+				{ passive: false }
+			);
+			pane.addEventListener("touchend", (e) => {
+				if (axis !== "x") return;
+				axis = "";
+				const d = dx < 0 ? 1 : -1,
+					far = Math.abs(dx) > Math.min(130, pane.clientWidth * 0.28),
+					flick = Math.abs(dx) > 50 && Math.abs(dx) / (e.timeStamp - t0) > 0.5;
+				art.classList.remove("dragging");
+				if ((far || flick) && shown[at + d]) {
+					navigator.vibrate?.(10);
+					go(d, dx);
+				} else settle();
+			});
+			pane.addEventListener("touchcancel", () => {
+				axis = "";
+				settle();
+			});
+			pane.addEventListener("scroll", () => (lastScroll = Date.now()), { passive: true });
+			$("#body").onscroll = () => {
+				const b = $("#body");
+				$("#line").style.width = (100 * b.scrollTop) / Math.max(1, b.scrollHeight - b.clientHeight) + "%";
+			};
+			addEventListener(
+				"scroll",
+				() => {
+					$("#top").classList.toggle("away", scrollY > lastY && scrollY > 80);
+					lastY = scrollY;
+				},
+				{ passive: true }
+			);
+			const setDate = () => ($("#date").textContent = new Date().toLocaleDateString(prefs.uiLang === "bn" ? "bn-BD" : "en-US", { weekday: "long", month: "long", day: "numeric" }));
+			setDate();
+			window.speechSynthesis?.getVoices();
+			apply();
+			let installPrompt = null;
+			window.addEventListener("beforeinstallprompt", (e) => {
+				e.preventDefault();
+				installPrompt = e;
+				$("#install").hidden = false;
+			});
+			$("#install").onclick = async () => {
+				if (!installPrompt) {
+					toast("Use your browser menu to install this app.");
+					return;
+				}
+				installPrompt.prompt();
+				await installPrompt.userChoice;
+				installPrompt = null;
+				$("#install").hidden = true;
+			};
+			if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+				window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => toast("Offline support needs the app to be hosted over HTTPS or localhost.")));
+			}
+			fetchNews();
 		</script>
 	</body>
 </html>
