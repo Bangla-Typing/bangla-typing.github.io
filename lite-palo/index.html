@@ -206,6 +206,7 @@
 				overflow-x: auto;
 				padding: 12px 16px;
 				scrollbar-width: none;
+				user-select: none;
 			}
 			#cats button {
 				white-space: nowrap;
@@ -216,6 +217,16 @@
 			[aria-pressed="true"] {
 				background: var(--primary) !important;
 				color: #fff !important;
+			}
+			@media (hover: hover) and (pointer: fine) {
+				#cats,
+				#cats button {
+					cursor: grab;
+				}
+				#cats.grabbing,
+				#cats.grabbing button {
+					cursor: grabbing;
+				}
 			}
 			#status {
 				padding: 8px 16px;
@@ -265,8 +276,15 @@
 				margin: 4px 0 6px;
 				transition: color 0.15s;
 			}
-			.card.read {
-				opacity: 0.55;
+			.card .snip {
+				margin: 0 0 8px;
+				font-size: 0.95rem;
+				line-height: 1.6;
+				color: var(--muted);
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 3;
+				overflow: hidden;
 			}
 
 			/* Mobile-only list view */
@@ -286,6 +304,9 @@
 				}
 				.rows .card:hover {
 					transform: none;
+				}
+				.rows .card .snip {
+					display: none;
 				}
 				.rows .card img {
 					width: 6.5rem;
@@ -619,9 +640,24 @@
 					padding-left: 12px;
 					padding-right: 12px;
 				}
-				#foot .meta {
-					display: none;
+			}
+			.reader-tools .desk {
+				display: none;
+			}
+			@media (min-width: 861px) {
+				.reader-tools .desk {
+					display: inline-flex;
+					align-items: center;
+					gap: 6px;
+					padding: 8px 12px;
+					font-size: 0.9rem;
 				}
+			}
+			#more {
+				display: block;
+				margin: -18px auto 36px;
+				padding: 11px 22px;
+				color: var(--primary);
 			}
 			@media print {
 				:root,
@@ -646,6 +682,7 @@
 				#cats,
 				#status,
 				#list,
+				#more,
 				#reader > .bar,
 				#line,
 				#toast,
@@ -692,30 +729,149 @@
 					display: none !important;
 				}
 			}
-		
-			:root { --on-primary: #fff; }
-			:root[data-theme="sepia"] { --bg:#f4ecd8; --surface:#faf3e0; --card:#ece0c4; --card-hover:#e6d8b8; --text:#433422; --muted:#7c6a4f; --line:#ddcda9; --primary:#8a4f16; --primary-soft:#eadbb8; }
-			:root[data-theme="dark"] { --bg:#10151d; --surface:#19212c; --card:#222c3a; --card-hover:#2a3647; --text:#e3e9f1; --muted:#96a3b5; --line:#2e3949; --primary:#76adff; --primary-soft:#1e3454; --on-primary:#0b1524; color-scheme:dark; }
-			[aria-pressed="true"], .btn-done, .btn-done:hover { color: var(--on-primary) !important; }
-			#search, #search:focus { background: var(--bg); }
-			#reader { color: var(--text); }
-			#body { overflow-x: hidden; touch-action: pan-y pinch-zoom; overscroll-behavior: contain; }
-			#article.dragging { will-change: transform; user-select: none; }
-			.seg { flex-wrap: wrap; justify-content: flex-end; }
-			#adv { margin-top: 10px; }
-			#adv summary { cursor: pointer; padding: 12px 0; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--line); }
-			input[type="color"] { width: 56px; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
-			.ph { display: grid; place-items: center; width: 100%; aspect-ratio: 16/5; border-radius: 12px; background: var(--card); color: var(--muted); margin-bottom: 6px; }
-			.ph svg { width: 28px; height: 28px; opacity: 0.45; }
-			#article .ph { aspect-ratio: auto; height: 96px; margin: 16px 0 6px; }
-			@media (max-width: 860px) { .rows .card .ph { width: 6.5rem; aspect-ratio: 4/3; flex: none; margin: 0; } }
-			#fab { display: none; }
-			#reader.full > .bar, #reader.full > #line { display: none; }
-			#reader.full #article { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: 96px; }
-			#reader.full #fab { display: flex; gap: 6px; position: absolute; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); padding: 6px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 6px 20px #0004; }
-			#fab button { width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%; }
-			#fab .listen-label { display: none; }
-			@media print { #reader { --text:#000 !important; --bg:#fff !important; --muted:#444 !important; } #fab { display: none !important; } }
+
+			:root {
+				--on-primary: #fff;
+			}
+			:root[data-theme="sepia"] {
+				--bg: #f4ecd8;
+				--surface: #faf3e0;
+				--card: #ece0c4;
+				--card-hover: #e6d8b8;
+				--text: #433422;
+				--muted: #7c6a4f;
+				--line: #ddcda9;
+				--primary: #8a4f16;
+				--primary-soft: #eadbb8;
+			}
+			:root[data-theme="dark"] {
+				--bg: #10151d;
+				--surface: #19212c;
+				--card: #222c3a;
+				--card-hover: #2a3647;
+				--text: #e3e9f1;
+				--muted: #96a3b5;
+				--line: #2e3949;
+				--primary: #76adff;
+				--primary-soft: #1e3454;
+				--on-primary: #0b1524;
+				color-scheme: dark;
+			}
+			[aria-pressed="true"],
+			.btn-done,
+			.btn-done:hover {
+				color: var(--on-primary) !important;
+			}
+			#search,
+			#search:focus {
+				background: var(--bg);
+			}
+			#reader {
+				color: var(--text);
+			}
+			#body {
+				overflow-x: hidden;
+				touch-action: pan-y pinch-zoom;
+				overscroll-behavior: contain;
+			}
+			#article.dragging {
+				will-change: transform;
+				user-select: none;
+			}
+			.seg {
+				flex-wrap: wrap;
+				justify-content: flex-end;
+			}
+			#adv {
+				margin-top: 10px;
+			}
+			#adv summary {
+				cursor: pointer;
+				padding: 12px 0;
+				font-weight: 700;
+				color: var(--primary);
+				border-bottom: 1px solid var(--line);
+			}
+			input[type="color"] {
+				width: 56px;
+				height: 34px;
+				padding: 2px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--bg);
+			}
+			.ph {
+				display: grid;
+				place-items: center;
+				width: 100%;
+				aspect-ratio: 16/5;
+				border-radius: 12px;
+				background: var(--card);
+				color: var(--muted);
+				margin-bottom: 6px;
+			}
+			.ph svg {
+				width: 28px;
+				height: 28px;
+				opacity: 0.45;
+			}
+			#article .ph {
+				aspect-ratio: auto;
+				height: 96px;
+				margin: 16px 0 6px;
+			}
+			@media (max-width: 860px) {
+				.rows .card .ph {
+					width: 6.5rem;
+					aspect-ratio: 4/3;
+					flex: none;
+					margin: 0;
+				}
+			}
+			#fab {
+				display: none;
+			}
+			#reader.full > .bar,
+			#reader.full > #line {
+				display: none;
+			}
+			#reader.full #article {
+				padding-top: max(20px, env(safe-area-inset-top));
+				padding-bottom: 96px;
+			}
+			#reader.full #fab {
+				display: flex;
+				gap: 6px;
+				position: absolute;
+				right: 14px;
+				bottom: max(14px, env(safe-area-inset-bottom));
+				padding: 6px;
+				border-radius: 99px;
+				background: var(--surface);
+				border: 1px solid var(--line);
+				box-shadow: 0 6px 20px #0004;
+			}
+			#fab button {
+				width: 46px;
+				height: 46px;
+				display: grid;
+				place-items: center;
+				padding: 0;
+				border-radius: 50%;
+			}
+			#fab .listen-label {
+				display: none;
+			}
+			@media print {
+				#reader {
+					--text: #000 !important;
+					--bg: #fff !important;
+					--muted: #444 !important;
+				}
+				#fab {
+					display: none !important;
+				}
+			}
 		</style>
 	</head>
 	<body>
@@ -748,6 +904,7 @@
 		<nav id="cats"></nav>
 		<div id="status"></div>
 		<main id="list"></main>
+		<button type="button" id="more" hidden></button>
 
 		<section id="reader" hidden>
 			<div class="bar">
@@ -755,6 +912,21 @@
 					<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg></button
 				><span id="cat" class="grow" style="font-weight: 700"></span>
 				<div class="reader-tools">
+					<a id="deskSource" class="act desk" target="_blank" rel="noopener"
+						><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" /></svg><span data-t="original">Original</span></a
+					>
+					<button id="deskCopy" class="desk">
+						<svg aria-hidden="true" viewBox="0 0 24 24">
+							<rect x="9" y="9" width="13" height="13" rx="2" />
+							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg
+						><span data-t="copy">Copy text</span>
+					</button>
+					<button id="deskPdf" class="desk">
+						<svg aria-hidden="true" viewBox="0 0 24 24">
+							<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+							<path d="M6 14h12v8H6z" /></svg
+						><span data-t="pdf">Save PDF</span>
+					</button>
 					<button id="listen" aria-label="Listen to article" title="Listen">
 						<svg viewBox="0 0 24 24">
 							<path d="M11 5 6 9H3v6h3l5 4V5Z" />
@@ -767,8 +939,12 @@
 			</div>
 			<div id="line"></div>
 			<div id="body"><article id="article"></article></div>
-			<div id="fab"><button id="exitFull" aria-label="Exit full screen" title="Exit full screen"><svg viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg></button></div>
-			<div id="foot" class="bar"><button id="prev">‹ Prev</button><span class="meta">Swipe to navigate</span><button id="next">Next ›</button></div>
+			<div id="fab">
+				<button id="exitFull" aria-label="Exit full screen" title="Exit full screen">
+					<svg viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" /></svg>
+				</button>
+			</div>
+			<div id="foot" class="bar"><button id="prev">‹ Prev</button><span class="meta" id="count"></span><button id="next">Next ›</button></div>
 		</section>
 
 		<dialog id="sheet">
@@ -796,7 +972,8 @@
 					Theme
 				</span>
 				<span class="seg">
-					<button type="button" data-k="theme" data-v="light" data-t="whiteBlue">White + blue</button><button type="button" data-k="theme" data-v="sepia" data-t="sepia">Sepia</button><button type="button" data-k="theme" data-v="dark" data-t="dark">Dark</button>
+					<button type="button" data-k="theme" data-v="light" data-t="whiteBlue">White + blue</button><button type="button" data-k="theme" data-v="sepia" data-t="sepia">Sepia</button
+					><button type="button" data-k="theme" data-v="dark" data-t="dark">Dark</button>
 				</span>
 			</div>
 
@@ -877,82 +1054,83 @@
 				</button>
 			</div>
 
-			<details id="adv"><summary data-t="advanced">Advanced settings</summary>
-<div class="row">
-				<label for="uiLang" class="lbl">Interface language</label>
-				<select id="uiLang">
-					<option value="en">English</option>
-					<option value="bn">বাংলা</option>
-				</select>
-			</div>
+			<details id="adv">
+				<summary data-t="advanced">Advanced settings</summary>
+				<div class="row">
+					<label for="uiLang" class="lbl">Interface language</label>
+					<select id="uiLang">
+						<option value="en">English</option>
+						<option value="bn">বাংলা</option>
+					</select>
+				</div>
 
-			<div class="row">
-				<span class="lbl">
-					<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 6H3M21 12H3M21 18H3"></path></svg>
-					Spacing
-				</span>
-				<span class="seg">
-					<button type="button" data-k="lh" data-v="1.6">Tight</button>
-					<button type="button" data-k="lh" data-v="1.75">Normal</button>
-					<button type="button" data-k="lh" data-v="2.1">Airy</button>
-				</span>
-			</div>
+				<div class="row">
+					<span class="lbl">
+						<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 6H3M21 12H3M21 18H3"></path></svg>
+						Spacing
+					</span>
+					<span class="seg">
+						<button type="button" data-k="lh" data-v="1.6">Tight</button>
+						<button type="button" data-k="lh" data-v="1.75">Normal</button>
+						<button type="button" data-k="lh" data-v="2.1">Airy</button>
+					</span>
+				</div>
 
-			<div class="row"><label for="fgColor" class="lbl" data-t="textColor">Text colour</label><input type="color" id="fgColor" /></div>
-<div class="row"><label for="bgColor" class="lbl" data-t="bgColor">Background colour</label><input type="color" id="bgColor" /></div>
-<button type="button" id="resetColors" class="btn-full" data-t="reset">Reset colours</button>
-<div class="row">
-				<label for="fontSelect" class="lbl">Reading font</label>
-				<select id="fontSelect">
-					<option value="Shurjo">Shurjo (default)</option>
-					<option value="Noto Sans Bengali">Noto Sans Bengali</option>
-					<option value="SolaimanLipi">SolaimanLipi</option>
-					<option value="Kalpurush">Kalpurush</option>
-					<option value="Siyam Rupali">Siyam Rupali</option>
-					<option value="Hind Siliguri">Hind Siliguri</option>
-					<option value="system">System default</option>
-				</select>
-			</div>
+				<div class="row"><label for="fgColor" class="lbl" data-t="textColor">Text colour</label><input type="color" id="fgColor" /></div>
+				<div class="row"><label for="bgColor" class="lbl" data-t="bgColor">Background colour</label><input type="color" id="bgColor" /></div>
+				<button type="button" id="resetColors" class="btn-full" data-t="reset">Reset colours</button>
+				<div class="row">
+					<label for="fontSelect" class="lbl">Reading font</label>
+					<select id="fontSelect">
+						<option value="Shurjo">Shurjo (default)</option>
+						<option value="Noto Sans Bengali">Noto Sans Bengali</option>
+						<option value="SolaimanLipi">SolaimanLipi</option>
+						<option value="Kalpurush">Kalpurush</option>
+						<option value="Siyam Rupali">Siyam Rupali</option>
+						<option value="Hind Siliguri">Hind Siliguri</option>
+						<option value="system">System default</option>
+					</select>
+				</div>
 
-			<div class="settings-section">Text to speech</div>
+				<div class="settings-section">Text to speech</div>
 
-			<div class="row">
-				<label for="voiceSelect" class="lbl">Speech voice</label>
-				<select id="voiceSelect">
-					<option value="">System default</option>
-				</select>
-			</div>
+				<div class="row">
+					<label for="voiceSelect" class="lbl">Speech voice</label>
+					<select id="voiceSelect">
+						<option value="">System default</option>
+					</select>
+				</div>
 
-			<div class="row">
-				<label for="speechLang" class="lbl">Speech language</label>
-				<select id="speechLang">
-					<option value="auto">Auto (article)</option>
-					<option value="bn-BD">বাংলা (Bangladesh)</option>
-					<option value="bn-IN">বাংলা (India)</option>
-					<option value="en-US">English (US)</option>
-					<option value="en-GB">English (UK)</option>
-				</select>
-			</div>
+				<div class="row">
+					<label for="speechLang" class="lbl">Speech language</label>
+					<select id="speechLang">
+						<option value="auto">Auto (article)</option>
+						<option value="bn-BD">বাংলা (Bangladesh)</option>
+						<option value="bn-IN">বাংলা (India)</option>
+						<option value="en-US">English (US)</option>
+						<option value="en-GB">English (UK)</option>
+					</select>
+				</div>
 
-			<div class="row">
-				<label for="rateRange" class="lbl">Speed <output id="rateOut">1.0×</output></label>
-				<input id="rateRange" type="range" min=".5" max="2" step=".1" value="1" />
-			</div>
+				<div class="row">
+					<label for="rateRange" class="lbl">Speed <output id="rateOut">1.0×</output></label>
+					<input id="rateRange" type="range" min=".5" max="2" step=".1" value="1" />
+				</div>
 
-			<div class="row">
-				<label for="pitchRange" class="lbl">Pitch <output id="pitchOut">1.0</output></label>
-				<input id="pitchRange" type="range" min=".5" max="2" step=".1" value="1" />
-			</div>
+				<div class="row">
+					<label for="pitchRange" class="lbl">Pitch <output id="pitchOut">1.0</output></label>
+					<input id="pitchRange" type="range" min=".5" max="2" step=".1" value="1" />
+				</div>
 
-			<div class="row">
-				<label for="volumeRange" class="lbl">Volume <output id="volumeOut">1.0</output></label>
-				<input id="volumeRange" type="range" min="0" max="1" step=".1" value="1" />
-			</div>
+				<div class="row">
+					<label for="volumeRange" class="lbl">Volume <output id="volumeOut">1.0</output></label>
+					<input id="volumeRange" type="range" min="0" max="1" step=".1" value="1" />
+				</div>
 
-			<button type="button" id="clear" class="btn-full">
-				<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
-				Clear read marks
-			</button>
+				<button type="button" id="clear" class="btn-full">
+					<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+					Clear read marks
+				</button>
 			</details>
 
 			<button type="button" id="done" class="btn-full btn-done">
@@ -1029,6 +1207,8 @@
 					autoVoice: "Auto (article)",
 					noContent: "No content available.",
 					readTime: "min read",
+					more: "Load more articles",
+					loadingMore: "Loading…",
 					sepia: "Sepia",
 					dark: "Dark",
 					advanced: "Advanced settings",
@@ -1067,6 +1247,8 @@
 					autoVoice: "স্বয়ংক্রিয় (সংবাদের ভাষা)",
 					noContent: "কোনো লেখা পাওয়া যায়নি।",
 					readTime: "মিনিটের পাঠ",
+					more: "আরও সংবাদ",
+					loadingMore: "লোড হচ্ছে…",
 					sepia: "সেপিয়া",
 					dark: "ডার্ক",
 					advanced: "উন্নত সেটিংস",
@@ -1090,8 +1272,137 @@
 				timer = setTimeout(() => ($("#toast").hidden = true), 7000);
 			};
 			const when = (t) => (t ? new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
-			const category = (s) => (s.url?.split("/")[3] || "general").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-			const PH = '<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>';
+			const category = (s) => (s.url?.split("/")[3] || s.section || "general").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+			// Bangla names for categories. The key is the English name from the article link.
+			// Add a line here for any category that still shows in English.
+			const CATEGORY_BN = {
+				all: "সব",
+				bangladesh: "বাংলাদেশ",
+				politics: "রাজনীতি",
+				world: "বিশ্ব",
+				business: "বাণিজ্য",
+				opinion: "মতামত",
+				sports: "খেলা",
+				entertainment: "বিনোদন",
+				chakri: "চাকরি",
+				lifestyle: "জীবনযাপন",
+				technology: "প্রযুক্তি",
+				education: "শিক্ষা",
+				religion: "ধর্ম",
+				science: "বিজ্ঞান",
+				onnoalo: "অন্য আলো",
+				durporobash: "দূর পরবাস",
+				bondhushava: "বন্ধুসভা",
+				fun: "ফান",
+				corporate: "করপোরেট",
+				"special-supplement": "বিশেষ সংখ্যা",
+				general: "অন্যান্য",
+				ayojon: "আয়োজন",
+				events: "ইভেন্টস্‌",
+				feature: "ফিচার",
+				activities: "কার্যক্রম",
+				reader: "পাঠক",
+				kobita: "কবিতা",
+				celeb: "সেলেব",
+				writings: "লেখা",
+				monobondu: "মনোবন্ধু",
+				fashion: "ফ্যাশন",
+				space: "মহাকাশ",
+				career: "ক্যরিয়ার",
+				other: "অন্যান্য",
+				others: "অন্যান্য",
+				golpo: "গল্প",
+				travel: "ভ্রমণ",
+				"war-crimes": "চিরন্তন ৭১",
+				roundtable: "গোলটেবিল",
+				interview: "সাক্ষাতকার",
+				math: "গণিত",
+				food: "খাবার",
+				chemistry: "রসায়ন",
+			};
+			const label = (name) => CATEGORY_BN[name.toLowerCase().replace(/ /g, "-")] || name;
+			// identifies an article for read marks and for keeping your place
+			const keyOf = (s) => s.url || s.id || s.headline;
+			const elements = (s) => (s.cards || []).flatMap((c) => c["story-elements"] || []);
+			const isBody = (e) => e.type === "text" && e.subtype !== "also-read";
+
+			const slugOf = (s) => s.url?.split("/")[3] || "";
+			// video posts, and anything filed under the video section
+			const isVideo = (s) =>
+				s["story-template"] === "video" ||
+				(s.url || s.slug || "").replace("https://www.prothomalo.com/", "").startsWith("video/") ||
+				/^videos?$/i.test(s.section || "") ||
+				!!s.sections?.some((x) => /^videos?$/i.test(x.slug || x.name || ""));
+
+			function snippet(s) {
+				const box = document.createElement("template"); // inert: nothing inside it loads or runs
+				let text = "";
+				for (const e of elements(s)) {
+					if (!isBody(e) || !e.text) continue;
+					box.innerHTML = e.text.replace(/<\/(p|li|div|h\d)>|<br\s*\/?>/gi, "$& ");
+					text = (text + " " + box.content.textContent).replace(/\s+/g, " ").trim();
+					if (text.length >= 220) break;
+				}
+				return text.length > 220 ? text.slice(0, 220).replace(/\s+\S*$/, "") + "…" : text;
+			}
+
+			// Turns an advanced-search item into the shape the app uses, keeping only what it needs
+			function normalize(x) {
+				const s = x?.story || x;
+				if (!s?.headline || s["story-template"] === "photo" || isVideo(s)) return null;
+				const els = elements(s).map((e) => ({ type: e.type, subtype: e.subtype, text: e.text, title: e.title, caption: e.caption, "image-s3-key": e["image-s3-key"] }));
+				// without story-template, an item with no text at all is a photo or video story
+				if (!s["story-template"] && !s.summary && !els.some((e) => isBody(e) && e.text)) return null;
+				const story = {
+					id: s.id,
+					headline: s.headline,
+					url: s.url || (s.slug ? "https://www.prothomalo.com/" + s.slug : ""),
+					section: s.sections?.[0]?.["display-name"] || s.sections?.[0]?.name || "",
+					"story-template": s["story-template"],
+					cards: [{ "story-elements": els }],
+				};
+				["published-at", "author-name", "summary", "hero-image-s3-key", "hero-image-caption", "hero-image-attribution"].forEach((k) => s[k] && (story[k] = s[k]));
+				story.sectionId = s.sections?.find((x) => x.slug && x.slug === slugOf(story))?.id;
+				story.snippet = snippet(story) || s.summary || "";
+				return story;
+			}
+
+			// Midnight three days ago up to the end of today, in Dhaka time (UTC+6, no daylight saving)
+			function newsWindow(now = Date.now()) {
+				const DAY = 86400000,
+					OFFSET = 6 * 3600000;
+				const today = Math.floor((now + OFFSET) / DAY) * DAY - OFFSET;
+				return { after: today - 3 * DAY, before: today + DAY - 1 };
+			}
+			const PAGE = 100;
+			const FIELDS = "headline,tags,published-at,cards,url,slug,hero-image-s3-key,hero-image-caption,hero-image-attribution,author-name,story-template,summary,sections";
+			const apiUrl = (params) => `https://www.prothomalo.com/api/v1/advanced-search?${new URLSearchParams({ fields: FIELDS, limit: PAGE, sort: "latest-published", ...params })}`;
+
+			// Article cache. IndexedDB, because a few days of articles is too big for localStorage.
+			let dbOpen;
+			const db = () =>
+				(dbOpen ??= new Promise((ok, no) => {
+					const q = indexedDB.open("news-cache", 1);
+					q.onupgradeneeded = () => {
+						q.result.createObjectStore("stories");
+						q.result.createObjectStore("meta");
+					};
+					q.onsuccess = () => ok(q.result);
+					q.onerror = q.onblocked = () => no(q.error);
+				}));
+			// runs work on one store; resolves once the change is really saved, or with undefined if storage fails
+			async function idb(store, mode, work) {
+				try {
+					const tx = (await db()).transaction(store, mode),
+						req = work(tx.objectStore(store));
+					return await new Promise((ok, no) => {
+						tx.oncomplete = () => ok(req ? req.result : true);
+						tx.onerror = tx.onabort = () => no(tx.error);
+					});
+				} catch {}
+			}
+			const PH =
+				'<div class="ph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>';
 			const img = (key) => (!key ? "" : prefs.saver ? PH : `<img src="https://media.prothomalo.com/${esc(key)}" alt="" loading="lazy" onerror="this.remove()">`);
 
 			function translateUI() {
@@ -1100,7 +1411,6 @@
 				$("#search").placeholder = t("search");
 				$("#prev").textContent = t("prev");
 				$("#next").textContent = t("next");
-				$("#foot .meta").textContent = t("swipe");
 				$("#uiLang").previousElementSibling.textContent = t("language");
 				$("#fontSelect").previousElementSibling.textContent = t("font");
 				$("#voiceSelect").previousElementSibling.textContent = t("voice");
@@ -1127,7 +1437,12 @@
 				$("#listRow").hidden = desktop;
 				r.dataset.theme = prefs.theme;
 				const rs = $("#reader").style;
-				[["--text", prefs.fg], ["--bg", prefs.bgc], ["--surface", prefs.bgc], ["--muted", prefs.fg && `color-mix(in srgb, ${prefs.fg} 65%, transparent)`]].forEach(([k, v]) => (v ? rs.setProperty(k, v) : rs.removeProperty(k)));
+				[
+					["--text", prefs.fg],
+					["--bg", prefs.bgc],
+					["--surface", prefs.bgc],
+					["--muted", prefs.fg && `color-mix(in srgb, ${prefs.fg} 65%, transparent)`],
+				].forEach(([k, v]) => (v ? rs.setProperty(k, v) : rs.removeProperty(k)));
 				const css = getComputedStyle(r);
 				$("#fgColor").value = prefs.fg || css.getPropertyValue("--text").trim();
 				$("#bgColor").value = prefs.bgc || css.getPropertyValue("--bg").trim();
@@ -1150,72 +1465,175 @@
 				$$("[data-c]").forEach((c) => (c.checked = prefs[c.dataset.c]));
 				save("reader", prefs);
 			}
+			const matches = (q) => (s) => (cat === "all" || category(s) === cat) && s.headline.toLowerCase().includes(q) && !(prefs.unread && read.includes(keyOf(s)));
 			function render() {
+				moreButton();
 				const q = $("#search").value.trim().toLowerCase();
-				shown = all.filter((s) => (cat === "all" || category(s) === cat) && s.headline.toLowerCase().includes(q) && !(prefs.unread && read.includes(s.url)));
+				shown = all.filter(matches(q));
 				const names = ["all", ...new Set(all.map(category))];
-				$("#cats").innerHTML = names.map((n) => `<button data-cat="${esc(n)}" aria-pressed="${n === cat}">${n === "all" ? esc(tr("all")) : esc(n)}</button>`).join("");
+				const catScroll = $("#cats").scrollLeft;
+				$("#cats").innerHTML = names.map((n) => `<button data-cat="${esc(n)}" aria-pressed="${n === cat}">${esc(label(n))}</button>`).join("");
+				$("#cats").scrollLeft = catScroll;
 				$("#list").innerHTML =
 					shown
 						.map(
 							(s, i) =>
-								`<div class="card ${read.includes(s.url) ? "read" : ""}" tabindex="0" data-i="${i}">${img(s["hero-image-s3-key"])}<div class="grow"><h2>${esc(s.headline)}</h2><div class="meta">${esc(
-									category(s)
-								)} · ${when(s["published-at"])}</div></div></div>`
+								`<div class="card ${read.includes(keyOf(s)) ? "read" : ""}" tabindex="0" data-i="${i}">${img(
+									s["hero-image-s3-key"] || elements(s).find((e) => e.type === "image")?.["image-s3-key"]
+								)}<div class="grow"><h2>${esc(s.headline)}</h2><p class="snip">${esc((s.snippet ??= snippet(s)))}</p><div class="meta">${esc(label(category(s)))} · ${when(
+									s["published-at"]
+								)}</div></div></div>`
 						)
 						.join("") || (all.length ? `<p>${esc(tr("noResults"))}</p>` : "");
 			}
 
-			async function fetchNews() {
-				all = load("newsStories", []);
-				render();
-				const start = Date.now();
-				let size = 0;
-				$("#status").innerHTML = "<progress></progress><div></div>";
-				const tick = () => {
-					const s = Math.round((Date.now() - start) / 1000);
-					$("#status div").textContent = `${tr("loading")} ${Math.round(size / 1024)} KB, ${s}s${s > 8 ? ". Slow connection, still working." : ""}`;
-				};
-				tick();
-				const clock = setInterval(tick, 500);
-				const stopper = new AbortController(),
-					limit = setTimeout(() => stopper.abort(), 120000);
-				try {
-					const api = "https://www.prothomalo.com/api/v1/collections/featured?limit=300";
-					const res = await fetch("https://testsite.showrove1.workers.dev?url=" + encodeURIComponent(api), { signal: stopper.signal });
-					if (!res.ok) throw new Error("server error " + res.status);
-					const reader = res.body.getReader(),
-						parts = [];
-					for (;;) {
-						const { done, value } = await reader.read();
-						if (done) break;
-						parts.push(value);
-						size += value.length;
+			// One page, with a time limit and one retry
+			async function fetchPage(params, onBytes) {
+				for (let attempt = 1; ; attempt++) {
+					const stopper = new AbortController(),
+						limit = setTimeout(() => stopper.abort(), 60000);
+					try {
+						const res = await fetch("https://testsite.showrove1.workers.dev?url=" + encodeURIComponent(apiUrl(params)), { signal: stopper.signal });
+						if (!res.ok) throw new Error("server error " + res.status);
+						const reader = res.body.getReader(),
+							parts = [];
+						for (;;) {
+							const { done, value } = await reader.read();
+							if (done) break;
+							parts.push(value);
+							onBytes(value.length);
+						}
+						const data = JSON.parse(await new Blob(parts).text());
+						if (!Array.isArray(data.items)) throw new Error("unexpected response");
+						return data;
+					} catch (e) {
+						if (attempt > 1) throw e;
+					} finally {
+						clearTimeout(limit);
 					}
-					const data = JSON.parse(await new Blob(parts).text());
-					const fresh = (data.items || []).map((x) => x.story).filter((s) => s?.headline && !["video", "photo"].includes(s["story-template"]));
-					if (!fresh.length) throw new Error("no articles returned");
-					const open = shown[at];
-					all = fresh;
-					save("newsStories", fresh.slice(0, 40));
-					render();
-					if (open) {
-						const i = shown.findIndex((s) => s.url === open.url);
-						if (i < 0) {
-							shown.unshift(open);
-							at = 0;
-						} else at = i;
-					}
-					$("#status").textContent = "";
-				} catch (e) {
-					$("#status").innerHTML = `Couldn’t get new news (${esc(e.name === "AbortError" ? "timed out" : e.message)}). <button id="retry">Try again</button>`;
-					$("#retry").onclick = fetchNews;
-				} finally {
-					clearInterval(clock);
-					clearTimeout(limit);
 				}
 			}
 
+			// Puts a newly loaded batch on screen without disturbing an open article
+			function show(stories) {
+				const current = shown[at];
+				all = stories;
+				if (!current) return render();
+				// reader open: add to the end of the Prev/Next list; the home list redraws on close
+				const have = new Set(shown.map(keyOf));
+				shown.push(...all.filter(matches($("#search").value.trim().toLowerCase())).filter((s) => !have.has(keyOf(s))));
+				$("#next").disabled = at >= shown.length - 1;
+				showCount();
+			}
+
+			const newest = (list) => list.sort((a, b) => b["published-at"] - a["published-at"]);
+			const older = new Map(); // fetched with "Load more"; kept until the page is closed
+
+			let loading = false;
+			async function fetchNews() {
+				if (loading) return;
+				loading = true;
+				const start = Date.now(),
+					range = newsWindow(),
+					fresh = new Map();
+				// show what is already saved, and throw away what has aged out
+				const cached = (await idb("stories", "readonly", (s) => s.getAll())) || [];
+				const stale = cached.filter((s) => s["published-at"] < range.after || isVideo(s));
+				if (stale.length) idb("stories", "readwrite", (st) => void stale.forEach((s) => st.delete(keyOf(s))));
+				cached.filter((s) => !stale.includes(s)).forEach((s) => fresh.set(keyOf(s), s));
+				const publish = () => show(newest([...new Map([...older, ...fresh]).values()]));
+				publish();
+				// only ask for what is newer than the last complete load (3 hours of overlap for late arrivals)
+				const synced = fresh.size ? (await idb("meta", "readonly", (s) => s.get("synced"))) || 0 : 0;
+				const after = Math.max(range.after, synced - 3 * 3600000);
+				let size = 0,
+					total = 0,
+					offset = 0,
+					saved = true;
+				$("#status").innerHTML = "<progress></progress><div></div>";
+				const tick = () => {
+					const s = Math.round((Date.now() - start) / 1000);
+					$("#status div").textContent = `${tr("loading")} ${total ? `${Math.min(offset, total)}/${total}, ` : ""}${Math.round(size / 1024)} KB, ${s}s`;
+					if (total) Object.assign($("#status progress"), { max: total, value: Math.min(offset, total) });
+				};
+				tick();
+				const clock = setInterval(tick, 500);
+				try {
+					do {
+						const data = await fetchPage({ offset, "published-after": after, "published-before": range.before }, (n) => (size += n));
+						total = data.total ?? 0;
+						offset += data.items.length;
+						// a Map drops the repeats that appear when new articles shift the pages
+						const batch = data.items.map(normalize).filter(Boolean);
+						batch.forEach((s) => fresh.set(keyOf(s), s));
+						if (batch.length) {
+							saved = !!(await idb("stories", "readwrite", (st) => void batch.forEach((s) => st.put(s, keyOf(s))))) && saved;
+							publish();
+						}
+						if (!data.items.length) break;
+					} while (offset < total);
+					if (!fresh.size) throw new Error("no articles returned");
+					if (saved) await idb("meta", "readwrite", (s) => void s.put(start, "synced"));
+					try {
+						localStorage.removeItem("newsStories"); // the old cache
+					} catch {}
+					$("#status").textContent = "";
+				} catch (e) {
+					const got = fresh.size ? `Showing ${fresh.size} articles; couldn’t get the rest` : "Couldn’t get new news";
+					$("#status").innerHTML = `${got} (${esc(e.name === "AbortError" ? "timed out" : e.message)}). <button id="retry">Try again</button>`;
+					$("#retry").onclick = fetchNews;
+				} finally {
+					clearInterval(clock);
+					loading = false;
+				}
+			}
+
+			// "Load more": older articles for the chosen category only
+			const cursors = {}; // how far back each category has been searched
+			let busyMore = false;
+			async function loadMore() {
+				const name = cat,
+					mine = all.filter((s) => category(s) === name);
+				if (busyMore || !mine.length) return;
+				busyMore = true;
+				moreButton();
+				const sectionId = mine.find((s) => s.sectionId)?.sectionId,
+					have = new Set(all.map(keyOf));
+				let before = cursors[name] ?? newsWindow().after - 1,
+					found = 0,
+					end = false;
+				try {
+					// the results are filtered here too, in case the server ignores section-id
+					for (let tries = 0; tries < 4 && found < 10 && !end; tries++) {
+						const data = await fetchPage({ limit: 50, "published-before": before, ...(sectionId && { "section-id": sectionId }) }, () => {});
+						end = !data.items.length;
+						for (const x of data.items) {
+							before = Math.min(before, (x.story || x)["published-at"] - 1);
+							const s = normalize(x);
+							if (s && category(s) === name && !have.has(keyOf(s))) {
+								older.set(keyOf(s), s);
+								have.add(keyOf(s));
+								found++;
+							}
+						}
+						cursors[name] = before;
+					}
+					toast(found ? `${found} more loaded` : end ? "No older articles" : "None found yet. Tap again to look further back.");
+				} catch {
+					toast("Couldn’t load more. Try again.");
+				}
+				busyMore = false;
+				show(newest([...new Map([...all.map((s) => [keyOf(s), s]), ...older]).values()]));
+				moreButton();
+			}
+			function moreButton() {
+				const b = $("#more");
+				b.hidden = cat === "all";
+				b.disabled = busyMore;
+				b.textContent = busyMore ? tr("loadingMore") : `${tr("more")} (${label(cat)})`;
+			}
+
+			const showCount = () => ($("#count").textContent = `${at + 1}/${shown.length}`);
 			function open(i) {
 				const s = shown[i];
 				if (!s) return;
@@ -1224,7 +1642,7 @@
 				const body = (s.cards || [])
 					.flatMap((c) => c["story-elements"] || [])
 					.map((e) => {
-						if (e.type === "text" && e.subtype !== "also-read") return `<div class="para">${e.text || ""}</div>`;
+						if (isBody(e)) return `<div class="para">${e.text || ""}</div>`;
 						if (e.type === "title") return `<h3 class="para">${e.text || ""}</h3>`;
 						if (e.type === "quote") return `<blockquote class="para">${esc(e.text)}</blockquote>`;
 						if (e.type === "image") return img(e["image-s3-key"]) + `<div class="meta">${esc(e.title || e.caption)}</div>`;
@@ -1237,16 +1655,22 @@
 				)}</div>${img(s["hero-image-s3-key"])}<div class="meta">${esc(s["hero-image-caption"])} ${esc(s["hero-image-attribution"])}</div>${
 					body || `<p class="para">${esc(s.summary || tr("noContent"))}</p>`
 				}`;
-				$("#cat").textContent = category(s);
-				$("#source").href = s.url;
+				$("#cat").textContent = label(category(s));
+				[$("#source"), $("#deskSource")].forEach((a) => {
+					if (s.url) a.href = s.url;
+					else a.removeAttribute("href");
+					a.hidden = !s.url;
+				});
+				$("#share").hidden = !s.url;
 				$("#reader").hidden = false;
 				document.body.style.overflow = "hidden";
 				$("#body").scrollTop = 0;
 				$("#line").style.width = 0;
 				$("#prev").disabled = i <= 0;
 				$("#next").disabled = i >= shown.length - 1;
-				if (!read.includes(s.url)) {
-					read.push(s.url);
+				showCount();
+				if (!read.includes(keyOf(s))) {
+					read.push(keyOf(s));
 					save("readArticles", read);
 					$(`.card[data-i="${i}"]`)?.classList.add("read");
 				}
@@ -1278,47 +1702,66 @@
 				stop();
 				const id = run,
 					queue = [];
+				// join short sentences (within a paragraph) so there are fewer gaps between them
 				$$("#article .para").forEach((el) =>
-					(el.textContent.match(/[^।?!.]+[।?!.]*/g) || []).forEach((t) => (t.match(/.{1,160}(\s|$)|.{1,160}/gs) || []).forEach((p) => p.trim() && queue.push([el, p])))
+					(el.textContent.match(/[^।?!.]+[।?!.]*/g) || []).forEach((t) =>
+						(t.match(/.{1,160}(\s|$)|.{1,160}/gs) || []).forEach((p) => {
+							const last = queue[queue.length - 1];
+							if (last && last[0] === el && last[1].length + p.length <= 220) last[1] += p;
+							else if (p.trim()) queue.push([el, p]);
+						})
+					)
 				);
 				const voices = speechSynthesis.getVoices();
 				const selectedVoice = voices.find((v) => v.voiceURI === prefs.voiceURI);
 				const requestedLang = prefs.speechLang === "auto" ? (/^[\u0980-\u09FF]/.test($("#article").innerText) ? "bn" : "en") : prefs.speechLang;
-				const voice = selectedVoice || voices.find((v) => v.lang.toLowerCase().startsWith(requestedLang.toLowerCase())) || null;
+				// prefer a voice stored on the device: online voices can stall between pieces
+				const matching = voices.filter((v) => v.lang.replace("_", "-").toLowerCase().startsWith(requestedLang.toLowerCase()));
+				const voice = selectedVoice || matching.find((v) => v.localService) || matching[0] || null;
 				const fail = (why) => {
 					stop();
 					toast(`Can’t read aloud (${why}). Install Bengali in Speech Services by Google, then restart Chrome.`);
 				};
+				keep = []; // holds the utterances, or the browser may drop them and their events
+				let wait;
+				const watch = () => {
+					clearTimeout(wait);
+					wait = setTimeout(() => id === run && fail("voice engine did not respond"), 8000);
+				};
+				// hands one piece to the speech engine
 				const say = (n) => {
-					if (id !== run) return;
-					if (n >= queue.length) return stop();
+					if (id !== run || n >= queue.length) return;
 					const [el, text] = queue[n],
-						u = (keep = new SpeechSynthesisUtterance(text));
+						u = (keep[n] = new SpeechSynthesisUtterance(text));
 					u.lang = (prefs.speechLang !== "auto" ? prefs.speechLang : voice?.lang || requestedLang).replace("_", "-");
 					if (voice) u.voice = voice;
 					u.rate = Number(prefs.rate);
 					u.pitch = Number(prefs.pitch);
 					u.volume = Number(prefs.volume);
-					const wait = setTimeout(() => id === run && fail("voice engine did not respond"), 8000);
 					u.onstart = () => {
+						if (id !== run) return;
 						clearTimeout(wait);
 						$(".speaking")?.classList.remove("speaking");
 						el.classList.add("speaking");
 						el.scrollIntoView({ block: "nearest" });
+						say(n + 1); // queue the next piece now, so it is ready when this one ends
 					};
 					u.onend = () => {
-						clearTimeout(wait);
-						say(n + 1);
+						if (id !== run) return;
+						if (n + 1 >= queue.length) return stop();
+						if (!keep[n + 1]) say(n + 1); // in case onstart never fired
+						watch();
 					};
-					u.onerror = (e) => {
+					u.onerror = (ev) => {
 						clearTimeout(wait);
-						if (id === run) fail(e.error);
+						if (id === run) fail(ev.error);
 					};
 					speechSynthesis.speak(u);
 				};
 				$("#listen").innerHTML = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 				$("#listen").setAttribute("aria-label", "Stop listening");
 				$("#listen").title = tr("stop");
+				watch();
 				say(0);
 			}
 
@@ -1422,6 +1865,8 @@
 				$("#sheet").close();
 				setTimeout(() => print(), 100);
 			};
+			$("#deskCopy").onclick = () => $("#copy").click();
+			$("#deskPdf").onclick = () => $("#pdf").click();
 			$("#find").onclick = () => {
 				const w = $("#searchWrap"),
 					s = $("#search");
@@ -1440,6 +1885,31 @@
 					scrollTo(0, 0);
 				}
 			};
+			$("#more").onclick = loadMore;
+			let drag = null,
+				dragged = false;
+			$("#cats").addEventListener("pointerdown", (e) => {
+				if (e.pointerType !== "mouse" || e.button !== 0) return;
+				drag = { x: e.clientX, left: $("#cats").scrollLeft };
+				dragged = false;
+			});
+			addEventListener("pointermove", (e) => {
+				if (!drag) return;
+				const dx = e.clientX - drag.x;
+				if (Math.abs(dx) > 5) dragged = true;
+				if (!dragged) return;
+				$("#cats").classList.add("grabbing");
+				$("#cats").scrollLeft = drag.left - dx;
+			});
+			const endDrag = () => {
+				drag = null;
+				$("#cats").classList.remove("grabbing");
+				setTimeout(() => (dragged = false)); // after the click that follows a release
+			};
+			addEventListener("pointerup", endDrag);
+			addEventListener("pointercancel", endDrag);
+			// letting go after a drag must not select a category
+			$("#cats").addEventListener("click", (e) => dragged && e.stopImmediatePropagation(), true);
 			$("#list").onclick = (e) => {
 				const c = e.target.closest(".card");
 				if (c) open(+c.dataset.i);
@@ -1494,12 +1964,24 @@
 				busy = true;
 				const w = $("#body").clientWidth,
 					ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 180;
-				const out = el.animate([{ transform: `translateX(${from}px)`, opacity: 1 }, { transform: `translateX(${-d * w}px)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" });
+				const out = el.animate(
+					[
+						{ transform: `translateX(${from}px)`, opacity: 1 },
+						{ transform: `translateX(${-d * w}px)`, opacity: 0 },
+					],
+					{ duration: ms, easing: "ease-in", fill: "forwards" }
+				);
 				await out.finished;
 				el.style.transform = "";
 				if (at + d === n) {
 					open(n);
-					el.animate([{ transform: `translateX(${d * w * 0.6}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: ms * 1.3, easing: "cubic-bezier(.2,.8,.2,1)" });
+					el.animate(
+						[
+							{ transform: `translateX(${d * w * 0.6}px)`, opacity: 0 },
+							{ transform: "none", opacity: 1 },
+						],
+						{ duration: ms * 1.3, easing: "cubic-bezier(.2,.8,.2,1)" }
+					);
 				}
 				out.cancel();
 				busy = false;
