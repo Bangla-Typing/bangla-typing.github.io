@@ -1,32 +1,51 @@
-const CACHE = "prothom-alo-reader-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+// App shell cache. Articles are saved separately by the app (IndexedDB).
+const SHELL = "reader-shell-v2";
+const FONTS = "reader-fonts-v1";
+const FILES = ["./", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
+
+self.addEventListener("install", (e) => {
+	self.skipWaiting();
+	// one missing file must not stop the whole worker from installing
+	e.waitUntil(caches.open(SHELL).then((c) => Promise.allSettled(FILES.map((f) => c.add(new Request(f, { cache: "reload" }))))));
 });
-self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener("activate", (e) => {
+	e.waitUntil(
+		caches
+			.keys()
+			.then((keys) => Promise.all(keys.filter((k) => k.startsWith("reader-") && k !== SHELL && k !== FONTS).map((k) => caches.delete(k))))
+			.then(() => self.clients.claim())
+	);
 });
-self.addEventListener("fetch", event => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  // App shell: cache-first so the reader opens without a connection.
-  if (url.origin === self.location.origin) {
-    event.respondWith(caches.match(req).then(cached => cached || fetch(req).then(res => {
-      if (res.ok && (req.destination === "document" || req.destination === "style" || req.destination === "script" || req.destination === "image" || url.pathname.endsWith(".webmanifest"))) {
-        const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy));
-      }
-      return res;
-    }).catch(() => caches.match("./index.html"))));
-    return;
-  }
-  // Cache images after first successful view; serve cached copy offline.
-  if (req.destination === "image") {
-    event.respondWith(caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(req);
-      if (cached) return cached;
-      try { const res = await fetch(req); if (res.ok) cache.put(req, res.clone()); return res; }
-      catch { return cached || Response.error(); }
-    }));
-  }
+
+// newest copy when online, saved copy when offline
+async function networkFirst(request) {
+	const cache = await caches.open(SHELL);
+	try {
+		const res = await fetch(request, { cache: "no-cache" });
+		if (res.ok) cache.put(request, res.clone());
+		return res;
+	} catch (err) {
+		const saved = (await cache.match(request, { ignoreSearch: true })) || (request.mode === "navigate" && (await cache.match("./")));
+		if (saved) return saved;
+		throw err;
+	}
+}
+
+async function cacheFirst(request) {
+	const cache = await caches.open(FONTS);
+	const saved = await cache.match(request);
+	if (saved) return saved;
+	const res = await fetch(request);
+	if (res.ok) cache.put(request, res.clone());
+	return res;
+}
+
+self.addEventListener("fetch", (e) => {
+	const { request } = e;
+	if (request.method !== "GET") return;
+	const url = new URL(request.url);
+	if (request.destination === "font") e.respondWith(cacheFirst(request));
+	else if (url.origin === self.location.origin) e.respondWith(networkFirst(request));
+	// news and images go straight to the network
 });
