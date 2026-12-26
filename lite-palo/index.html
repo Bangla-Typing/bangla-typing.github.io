@@ -881,6 +881,24 @@
 					display: none !important;
 				}
 			}
+			@media print {
+	html:root,
+	html:root[data-theme] {
+		--bg: #fff !important;
+		--surface: #fff !important;
+		--text: #000 !important;
+		--muted: #444 !important;
+		--line: #ccc !important;
+		--primary: #1769d2 !important;
+		color-scheme: light !important;
+		background: #fff !important;
+	}
+	body,
+	#reader {
+		background: #fff !important;
+		color: #000 !important;
+	}
+}
 		</style>
 	</head>
 	<body>
